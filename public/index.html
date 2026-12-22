@@ -192,7 +192,7 @@ q.addEventListener('blur',()=>q.scrollLeft=0);
 q.addEventListener('input',()=>{const v=q.value.trimStart();if(v){turn++;mine=v;th.style.opacity=1;ink(115);say(v);place();kick()}else if(mine){mine='';th.style.opacity=0;think()}});
 
 /* asking it: across town, a second light comes on */
-const quiet=()=>{$('ys').textContent='Varad has read charts for three years. '+(mine?'He’ll read your question before the call and start there.':'Bring whatever is on your mind.')+' Fifteen minutes, free, in Hindi, Marathi or English.'};
+const quiet=()=>{$('ys').textContent='Varad has read charts for three years. '+(mine?'He’ll read your question before the call and start there.':'Bring whatever is on your mind.')+' Fifteen minutes, free, in Hindi, Marathi or English. The call is never recorded.'};
 function go(on,fast){
   asked=on;turn++;quiet();$('ask').hidden=on;$('yes').hidden=!on;if(on)setTimeout(()=>Desk.warm(),2200);moveAt=fast?-1e9:performance.now();if(on){settle();wb=words.getBoundingClientRect().bottom-scene.getBoundingClientRect().top}
   if(on){if(!fast)$('yes').focus({preventScroll:true});if(!mine)th.style.opacity=0}

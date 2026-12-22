@@ -49,10 +49,18 @@ const letters = {
       P('If today is already full of people and cake, leave it. That’s a better use of a birthday.'), foot: `You’re getting this because you said yes to letters from varadbidwai.com. ${A('Stop them', `${SITE()}/manage?stop=${g.unsubscribe_token}`, '#e8d3a0')} any time.` }),
       unsubscribe: `${SITE()}/api/unsubscribe?t=${g.unsubscribe_token}` };
   },
+  // when Varad has to cancel
+  sorry(b, message) {
+    const w = when(b.starts_at);
+    return { subject: `I have to cancel our call on ${w.day}`, html: page({ title: 'I’m sorry, I have to cancel.', peek: 'You can pick another time, and it’s still free.', body:
+      P(`${esc(nice(b.name))}, I can’t make our call on <b>${w.day}, ${w.time}</b>.`) + (message ? P(esc(message).replace(/\n+/g, '<br>')) : '') +
+      P('Your free call is still yours. Choose any open time and I’ll be there.') + B('Choose another time', SITE())  }) };
+  },
+  signIn(link) { return { subject: 'Your link to the admin page', html: page({ title: 'Open your desk.', signed: false, peek: 'Works once, for 15 minutes.', body: P('This link works once, for the next 15 minutes.') + B('Sign me in', link), foot: 'Didn’t ask for this? Ignore it. Nobody can get in without this email.' }) }; },
   // for Varad's own inbox: plain and quick to read, no artwork
   forVarad(b, kind) {
     const w = when(b.starts_at), title = { new: 'New call', moved: 'Call moved', cancelled: 'Call cancelled' }[kind], born = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b.birth_date)), row = (k, v) => `<tr><td valign="top" width="84" style="padding:7px 0;font:15px/1.45 ${SANS};color:#6b5a45">${k}</td><td style="padding:7px 0;font:16px/1.45 ${SANS};color:${INK}">${v}</td></tr>`;
-    return { subject: `${title}: ${nice(b.name)}, ${w.day}, ${w.time}`, html: page({ title: `${title}: ${nice(b.name)}`, peek: b.question || `${w.day}, ${w.time}`, signed: false, body:
+    return { subject: `${title}: ${nice(b.name)}, ${w.day}, ${w.time}`, html: page({ title: `${title}: ${nice(b.name)}`, peek: `${w.day}, ${w.time}`, signed: false, body:
       T(w, b.kind === 'birthday' ? 'Birthday gift call' : 'Free fifteen minutes') + (b.question ? ASK(b.question, 'they') : '') +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 22px">${row('Born', `${born}, ${esc(String(b.birth_time).slice(0, 5))}<br>${esc(b.birth_place)}`)}${row('Email', A(esc(b.email), 'mailto:' + esc(b.email)))}</table>` +
       (kind === 'cancelled' ? '' : B('Start this call', `${SITE()}/call?t=${b.token}&amp;h=${sign('host', b.id)}`)), foot: kind === 'cancelled' ? 'The time is open again on your site.' : 'Only you should use that button. Please don’t forward this email.' }) };
