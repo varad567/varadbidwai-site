@@ -15,7 +15,7 @@ ok('robot box: pretends, saves nothing',(await call('/api/book',{...A,email:'bot
 ok('other websites can’t post here',(await call('/api/book',A,{origin:'https://evil.example'})).s===403);
 const m1=await call('/api/manage?t='+a.token);ok('guest can see it',m1.booking.name==='asha'&&!JSON.stringify(m1).includes('1996')&&!JSON.stringify(m1).includes('asha@'));ok('wrong link shows nothing',(await call('/api/manage?t=00000000-0000-4000-8000-000000000000')).s===404);
 const rem=log.mail.find(m=>m.scheduled_at).id,before=log.mail.length;const mv=await call('/api/manage',{t:a.token,do:'move',starts_at:S[8]});ok('moves',mv.ok&&log.recalled.includes(rem),JSON.stringify(mv));ok('new emails after moving',log.mail.length===before+3);
-ok('old time is free again',(await call('/api/slots')).slots.includes(S[4]));ok('can’t move to 25 December',(await call('/api/manage',{t:a.token,do:'move',starts_at:'2026-12-25T12:30:00Z'})).error==='taken');
+ok('moved email says so',log.mail.some(m=>/^Moved/.test(m.subject)&&/moved\.jpg/.test(m.html)));ok('emails keep a plain-text copy',log.mail.every(m=>m.text.length>150&&!/@import|<(?!\/?b>)|undefined|null/.test(m.text)),log.mail[0].text);ok('old time is free again',(await call('/api/slots')).slots.includes(S[4]));ok('can’t move to 25 December',(await call('/api/manage',{t:a.token,do:'move',starts_at:'2026-12-25T12:30:00Z'})).error==='taken');
 const r1=await call('/api/room',{t:a.token});ok('room stays shut before time',r1.early&&!r1.url);
 await db.exec(`update bookings set starts_at=now()-interval '2 minutes',ends_at=now()+interval '13 minutes' where id='${b1.id}'`);
 const g=await call('/api/room',{t:a.token}),h=await call('/api/room',{t:a.token,h:sign('host',b1.id)}),f=await call('/api/room',{t:a.token,h:'0'.repeat(40)});

@@ -28,7 +28,7 @@ module.exports = route(['GET', 'POST'], async (req, res, body) => {
     const r = await rpc('move_booking', { p_token: t, p_starts: new Date(body.starts_at).toISOString() });
     if (r.error) return res.status(409).json({ error: r.error });
     let mailed = true;
-    if (!r.same) try { await recall(await rpc('reset_emails', { p_booking: b.id })); mailed = await post(b.id); await tellVarad(await rpc('booking_view', { p_token: t }), 'moved'); } catch (e) { mailed = false; console.error('move mail', e.message); }
+    if (!r.same) try { await recall(await rpc('reset_emails', { p_booking: b.id })); mailed = await post(b.id, true); await tellVarad(await rpc('booking_view', { p_token: t }), 'moved'); } catch (e) { mailed = false; console.error('move mail', e.message); }
     return res.status(200).json({ ok: true, token: t, starts_at: r.starts_at, mailed });
   }
   return res.status(400).json({ error: 'check' });

@@ -5,48 +5,57 @@ const when = iso => {
   const f = o => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o }).format(new Date(iso));
   return { day: f({ weekday: 'long', day: 'numeric', month: 'long' }), time: f({ hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase(), month: Number(f({ month: 'numeric' })) };
 };
-const SERIF = "'IM Fell Double Pica',Georgia,serif", SANS = "Mukta,'Helvetica Neue',Arial,sans-serif";
-const P = t => `<p style="margin:0 0 16px;font:17px/1.6 ${SANS};color:#221a18">${t}</p>`;
-const H = t => `<h2 style="margin:28px 0 10px;font:400 24px/1.2 ${SERIF};color:#221a18">${t}</h2>`;
-const B = (t, u) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 26px"><tr><td style="background:#1c2136"><a href="${u}" style="display:inline-block;padding:15px 28px;font:600 17px ${SANS};color:#f6ead0;text-decoration:none">${t}</a></td></tr></table>`;
-const A = (t, u) => `<a href="${u}" style="color:#96190f">${t}</a>`;
-function page(title, body, month, foot) {
-  const art = month ? `<tr><td><img src="${SITE()}/img/${String(month).padStart(2, '0')}.jpg" width="600" alt="" style="display:block;width:100%;height:auto"></td></tr>` : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head><body style="margin:0;background:#e6d8ba"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#f4e8cf">${art}<tr><td style="padding:30px 7% 36px"><h1 style="margin:0 0 18px;font:400 36px/1.1 ${SERIF};color:#221a18">${esc(title)}</h1>${body}<p style="margin:26px 0 0;font:24px ${SERIF};color:#1c2136">Varad</p>${foot ? `<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #cdb993;font:13px/1.5 ${SANS};color:#5a4836">${foot}</p>` : ''}</td></tr></table></td></tr></table></body></html>`;
+const SERIF = "'IM Fell Double Pica','Iowan Old Style',Georgia,serif", SANS = "Mukta,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const INK = '#221a18', NIGHT = '#0b1020', PAPER = '#f3e6c8', RED = '#96190f';
+const P = t => `<p style="margin:0 0 18px;font:17px/1.6 ${SANS};color:${INK}">${t}</p>`;
+const H = t => `<h2 style="margin:30px 0 8px;font:400 25px/1.2 ${SERIF};color:${INK}">${t}</h2>`;
+const A = (t, u, c = RED) => `<a href="${u}" style="color:${c};text-decoration:underline">${t}</a>`;
+const B = (t, u) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 14px"><tr><td align="center" bgcolor="#1c2136" style="background:#1c2136"><a href="${u}" style="display:block;padding:18px 20px;font:600 18px ${SANS};color:#fbeecb;text-decoration:none">${t}</a></td></tr></table>`;
+// the ticket from the site, rebuilt so Gmail can draw it: torn-off stub line, big hour, wax seal
+const T = (w, line) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #bda678;border-bottom:1px solid #bda678"><tr><td style="padding:20px 0 18px"><p style="margin:0;font:19px/1.3 ${SANS};color:${INK}">${w.day}</p><p style="margin:2px 0 4px;font:400 54px/1 ${SERIF};letter-spacing:-.01em;color:${INK}">${w.time}</p><p style="margin:0;font:16px/1.45 ${SANS};color:#4f4133">${line}</p></td><td width="92" align="right" valign="middle"><img src="${SITE()}/mail/seal.png" width="84" height="84" alt="" style="display:block"></td></tr></table>`;
+const ASK = (q, who = 'you') => `<p style="margin:0 0 4px;font:600 16px/1.5 ${SANS};color:${INK}">What ${who} asked</p><p style="margin:0 0 10px;font:italic 23px/1.35 ${SERIF};color:${RED}">${esc(q)}</p>`;
+const calendar = b => { const t = x => new Date(x).toISOString().replace(/[-:]|\.\d+/g, ''); return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: 'Call with Varad Bidwai', dates: `${t(b.starts_at)}/${t(b.ends_at || Date.parse(b.starts_at) + 9e5)}`, details: `Open your call: ${SITE()}/call?t=${b.token}` })}`.replace(/&/g, '&amp;'); };
+// art: a picture with its own headline drawn in ({ src, alt }), or nothing, when the title is set in type instead
+function page({ title, art, peek, body, foot, signed = true }) {
+  const top = art ? `<tr><td style="background:${NIGHT}"><img src="${SITE()}/${art.src}" width="600" alt="${esc(art.alt)}" style="display:block;width:100%;height:auto;border:0;font:400 38px/1.3 ${SERIF};color:#fff3d6"></td></tr>` : '';
+  const head = title ? `<h1 style="margin:0 0 20px;font:400 38px/1.08 ${SERIF};letter-spacing:-.01em;color:${INK}">${esc(title)}</h1>` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${esc(title || art.alt)}</title><style>@import url('https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&family=Mukta:wght@400;600&display=swap');</style></head><body style="margin:0;padding:0;background:${NIGHT}">${peek ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(peek)}${'&#8199;&#847; '.repeat(40)}</div>` : ''}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${NIGHT}" style="background:${NIGHT}"><tr><td align="center" style="padding:0 0 30px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px">${top}<tr><td bgcolor="${PAPER}" style="background:${PAPER};padding:32px 7% 34px">${head}${body}${signed ? `<img src="${SITE()}/mail/varad.png" width="150" height="55" alt="Varad" style="display:block;margin:22px 0 0 -4px;font:26px ${SERIF};color:#1c2136">` : ''}</td></tr><tr><td style="padding:20px 7% 0;font:14px/1.6 ${SANS};color:#aab0c4">${foot || `Stuck, or have a question? Just reply to this email, or write to ${A('hello@varadbidwai.com', 'mailto:hello@varadbidwai.com', '#e8d3a0')}.<br>Varad Bidwai, Gangakhed, Maharashtra`}</td></tr></table></td></tr></table></body></html>`;
 }
-const plain = html => html.replace(/<title>.*?<\/title>/s, '').replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs, '$2: $1').replace(/<br>/g, '\n').replace(/<\/(p|h1|h2)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
+const plain = html => html.replace(/<title>.*?<\/title>|<style>.*?<\/style>|<div style="display:none.*?<\/div>/gs, '').replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, '$1\n\n').replace(/<\/td>/g, '\n').replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs, '$2: $1').replace(/<br>/g, '\n').replace(/<\/(p|h1|h2)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
 
 const letters = {
-  confirmed(b) {
-    const w = when(b.starts_at), u = `${SITE()}/call?t=${b.token}`, m = `${SITE()}/manage?t=${b.token}`;
-    return { subject: `Your call is on ${w.day}, ${w.time}`, html: page(`You’re booked, ${nice(b.name)}.`,
-      P(`<b>${w.day}, ${w.time} India time.</b><br>Fifteen minutes with me, by video. It’s free.`) +
-      (b.question ? P(`You asked: <i>${esc(b.question)}</i><br>I’ll read it before we talk, so we can start there.`) : P('Bring whatever is on your mind. We’ll start wherever you want to.')) +
-      P('When it’s time, open this link on your phone or laptop. There’s nothing to install. It opens ten minutes early.') + B('Open my call', u) +
-      P(`Can’t make it? ${A('Move or cancel it here', m)}, so someone else can have the time.`), w.month) };
+  confirmed(b, moved) {
+    const w = when(b.starts_at), name = nice(b.name), art = moved ? { src: 'mail/moved.jpg', alt: 'Your new time.' } : { src: 'mail/booked.jpg', alt: 'You’re booked.' };
+    return { subject: `${moved ? 'Moved: we talk' : 'We talk'} on ${w.day}, ${w.time}`, html: page({ art, peek: 'Your private link is inside. Nothing to install, nothing to pay.', body:
+      P(moved ? `${esc(name)}, that’s done. Your old link still works, and here it is again.` : `${esc(name)}, I’ve kept this time for you.`) +
+      T(w, 'India time. Fifteen minutes, by video, free.') + B('Open my call', `${SITE()}/call?t=${b.token}`) +
+      P(`The room opens ten minutes early, on your phone or laptop. There’s nothing to install.<br>${A('Add to calendar', calendar(b))} &nbsp; ${A('Move or cancel', `${SITE()}/manage?t=${b.token}`)}`) +
+      (b.question ? ASK(b.question) + P('I’ll have read this, and your chart, before you arrive. We’ll start here.') : P('Bring whatever is on your mind. I’ll have your chart open when you arrive.')) +
+      H('Before we talk') + P('Find a quiet corner and keep your camera on, mine will be too. Keep a second question ready, in case we finish the first one early.') }) };
   },
   reminder(b) {
     const w = when(b.starts_at);
-    return { subject: `In an hour: your call at ${w.time}`, html: page('See you in an hour.',
-      P(`We’re talking at <b>${w.time} India time</b>. Find somewhere quiet, and keep a little water near you.`) + B('Open my call', `${SITE()}/call?t=${b.token}`) +
-      P(`Something came up? ${A('Move or cancel it here', `${SITE()}/manage?t=${b.token}`)}.`)) };
+    return { subject: `In an hour: we talk at ${w.time}`, html: page({ art: { src: 'mail/soon.jpg', alt: 'See you in an hour.' }, peek: 'The lamp is lit. Your link is inside.', body:
+      P(`${esc(nice(b.name))}, I’ll have your chart open when you arrive.`) + T(w, 'India time. The room opens ten minutes early.') + B('Open my call', `${SITE()}/call?t=${b.token}`) +
+      (b.question ? ASK(b.question) : '') + P(`${b.question ? '<br>' : ''}Something came up? ${A('Move or cancel it here', `${SITE()}/manage?t=${b.token}`)}.`) }) };
   },
   birthday(g) {
     const month = when(new Date().toISOString()).month;
-    return { subject: `Happy birthday, ${nice(g.name)}`, html: page(`Happy birthday, ${nice(g.name)}.`,
+    return { subject: `Happy birthday, ${nice(g.name)}`, html: page({ title: `Happy birthday, ${nice(g.name)}.`, art: { src: `img/${String(month).padStart(2, '0')}.jpg`, alt: '' }, peek: 'A prayer, and something from me, for today only.', body:
       P('Thank you for bringing me your question. I hope this year is a kind one.') +
-      H('A prayer for you') + `<p style="margin:0 0 6px;font:21px/1.5 ${SERIF};color:#96190f">Sarve bhavantu sukhinah,<br>sarve santu niramayah.</p>` + P('May everyone be happy. May everyone be free from illness. It’s an old one, and I’d like you to have it today.') +
+      H('A prayer for you') + `<p style="margin:0 0 6px;font:italic 24px/1.45 ${SERIF};color:${RED}">Sarve bhavantu sukhinah,<br>sarve santu niramayah.</p>` + P('May everyone be happy. May everyone be free from illness. It’s an old one, and I’d like you to have it today.') +
       H('If you’d like to give something today') + P('Feed someone who’ll be glad of it. Put water out for the birds. Send a school the books you’ve finished with. Give it directly, in your own name. Nothing needs to come through me.') +
       H('And something from me') + P('Fifteen minutes with me, free. Choose a time <b>before midnight tonight, India time</b>. The call itself can be any open evening in the next seven days.') + B('Choose my time', `${SITE()}/manage?gift=${g.token}`) +
-      P('If today is already full of people and cake, leave it. That’s a better use of a birthday.'), month, `You’re getting this because you said yes to letters from varadbidwai.com. ${A('Stop them', `${SITE()}/manage?stop=${g.unsubscribe_token}`)} any time.`),
+      P('If today is already full of people and cake, leave it. That’s a better use of a birthday.'), foot: `You’re getting this because you said yes to letters from varadbidwai.com. ${A('Stop them', `${SITE()}/manage?stop=${g.unsubscribe_token}`, '#e8d3a0')} any time.` }),
       unsubscribe: `${SITE()}/api/unsubscribe?t=${g.unsubscribe_token}` };
   },
+  // for Varad's own inbox: plain and quick to read, no artwork
   forVarad(b, kind) {
-    const w = when(b.starts_at), title = { new: 'New call', moved: 'Call moved', cancelled: 'Call cancelled' }[kind];
-    return { subject: `${title}: ${nice(b.name)}, ${w.day}, ${w.time}`, html: page(`${title}.`,
-      P(`<b>${esc(nice(b.name))}</b><br>${w.day}, ${w.time}${b.kind === 'birthday' ? '<br>Birthday gift call' : ''}`) + (b.question ? P(`Asks: <i>${esc(b.question)}</i>`) : '') +
-      P(`Born ${esc(b.birth_date)}, ${esc(String(b.birth_time).slice(0, 5))}, ${esc(b.birth_place)}<br>${esc(b.email)}`) +
-      (kind === 'cancelled' ? '' : B('Start this call', `${SITE()}/call?t=${b.token}&h=${sign('host', b.id)}`) + P('Only you should use this button. Please don’t forward this email.'))) };
+    const w = when(b.starts_at), title = { new: 'New call', moved: 'Call moved', cancelled: 'Call cancelled' }[kind], born = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b.birth_date)), row = (k, v) => `<tr><td valign="top" width="84" style="padding:7px 0;font:15px/1.45 ${SANS};color:#6b5a45">${k}</td><td style="padding:7px 0;font:16px/1.45 ${SANS};color:${INK}">${v}</td></tr>`;
+    return { subject: `${title}: ${nice(b.name)}, ${w.day}, ${w.time}`, html: page({ title: `${title}: ${nice(b.name)}`, peek: b.question || `${w.day}, ${w.time}`, signed: false, body:
+      T(w, b.kind === 'birthday' ? 'Birthday gift call' : 'Free fifteen minutes') + (b.question ? ASK(b.question, 'they') : '') +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 22px">${row('Born', `${born}, ${esc(String(b.birth_time).slice(0, 5))}<br>${esc(b.birth_place)}`)}${row('Email', A(esc(b.email), 'mailto:' + esc(b.email)))}</table>` +
+      (kind === 'cancelled' ? '' : B('Start this call', `${SITE()}/call?t=${b.token}&amp;h=${sign('host', b.id)}`)), foot: kind === 'cancelled' ? 'The time is open again on your site.' : 'Only you should use that button. Please don’t forward this email.' }) };
   },
 };
 
@@ -59,13 +68,13 @@ async function resend(path, body, idem) {
 const send = (to, l, idem, at) => resend('/emails', { from: env('MAIL_FROM'), to: [to], ...(env('VARAD_EMAIL') ? { reply_to: env('VARAD_EMAIL') } : {}), subject: l.subject, html: l.html, text: plain(l.html), ...(at ? { scheduled_at: at } : {}), ...(l.unsubscribe ? { headers: { 'List-Unsubscribe': `<${l.unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) }, idem);
 
 // sends whatever is waiting for one booking (or for everyone); reminders are handed over now and held by Resend until their hour
-async function post(bookingId) {
+async function post(bookingId, moved) {
   let ok = true;
   // the morning run stops at 8, to stay inside the free plan's 50 outside calls; the rest go in the next run
   for (const m of (await rpc('take_emails', { p_booking: bookingId || null })).slice(0, bookingId ? 9 : 8)) {
     try {
       const later = m.kind === 'reminder' && Date.parse(m.due_at) > Date.now() + 60e3;
-      const r = await send(m.booking.email, letters[m.kind](m.booking), `${m.id}`, later ? new Date(m.due_at).toISOString() : null);
+      const r = await send(m.booking.email, letters[m.kind](m.booking, moved), `${m.id}`, later ? new Date(m.due_at).toISOString() : null);
       await rpc('email_done', { p_id: m.id, p_provider: r.id || null });
     } catch (e) { ok = false; console.error(m.kind, e.message); await rpc('email_done', { p_id: m.id, p_provider: null, p_error: e.message.slice(0, 200) }).catch(() => {}); }
   }
@@ -73,4 +82,4 @@ async function post(bookingId) {
 }
 const recall = async ids => { for (const id of ids || []) await resend(`/emails/${id}/cancel`).catch(e => console.error('recall', e.message)); };
 const tellVarad = (b, kind) => (env('VARAD_EMAIL') ? send(env('VARAD_EMAIL'), letters.forVarad(b, kind), `${b.id}-${kind}-${b.starts_at}`).catch(e => console.error('varad', e.message)) : null);
-module.exports = { letters, send, post, recall, tellVarad, when, nice };
+module.exports = { plain, letters, send, post, recall, tellVarad, when, nice };

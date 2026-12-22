@@ -7,8 +7,9 @@
   "assets": { "directory": "./public", "not_found_handling": "none", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
   // 7, 9 and 11 in the morning, India time
   "triggers": { "crons": ["30 1 * * *", "30 3 * * *", "30 5 * * *"] },
+  // SITE_URL is the test address until varadbidwai.com is connected; change it on launch day
   // nothing secret here; the secret ones are listed in .env.example and live only in Cloudflare
-  "vars": { "SITE_URL": "https://varadbidwai.com", "SUPABASE_URL": "https://kvoluybiinvzcbjocsbc.supabase.co", "MAIL_FROM": "Varad Bidwai <varad@varadbidwai.com>" },
+  "vars": { "SITE_URL": "https://varadbidwai-site.varadcompany.workers.dev", "SUPABASE_URL": "https://kvoluybiinvzcbjocsbc.supabase.co", "MAIL_FROM": "Varad Bidwai <varad@varadbidwai.com>" },
   "keep_vars": true,
   "preview_urls": false,
   // keep our own error lines, but not addresses: a booking's private link is in them
