@@ -4,7 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "./public", "not_found_handling": "none", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./public", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
   // 7, 9 and 11 in the morning, India time
   "triggers": { "crons": ["30 1 * * *", "30 3 * * *", "30 5 * * *"] },
   // SITE_URL is the test address until varadbidwai.com is connected; change it on launch day
