@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +26,7 @@ label{display:block;margin-top:22px;font-size:18px}
 input{display:block;width:min(500px,100%);height:52px;padding:4px 2px 0;background:none;border:0;border-bottom:2px solid var(--lamp);border-radius:0;color:#fff3dc;font:400 25px/1.4 'Nothing You Could Do',cursive;caret-color:var(--lamp)}
 input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-width:4px}
 #yes:focus{outline:0}[hidden]{display:none!important}
-.link{background:none;border:0;color:inherit;font:400 17px Mukta,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0;cursor:pointer}
+.link{background:none;border:0;color:inherit;font:400 17px Mukta,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0;cursor:pointer}.legal{position:absolute;right:5vw;top:26px;z-index:3;display:flex;gap:16px;font-size:14px}.legal a{color:#c4ccd2}.legal a:hover{color:#fff}
 .act{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:22px}
 .btn{background:var(--lamp);color:#1d1204;border:0;font:600 18px/1.2 Mukta,sans-serif;min-height:52px;padding:10px 24px;cursor:pointer}
 .btn:hover{background:#ffd08a}.btn:active{transform:translateY(1px)}
@@ -43,7 +43,7 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 .slip{position:relative;display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center;margin-top:18px;padding:17px 56px 19px 22px;width:fit-content;max-width:100%;background:url(paper-tall.webp) 0 0/100% 100%;color:#221a18;transform:rotate(-1.1deg);filter:drop-shadow(0 10px 18px rgba(12,8,24,.45))}
 #mz{white-space:pre-line}#mk{position:static;inset:auto;width:104px;height:104px}.slip p{margin:0!important;font-size:16px!important;line-height:1.35}.slip .day{font-size:18px!important}.slip .hour{font:400 42px/1.05 'IM Fell Double Pica',Georgia,serif!important;margin:0 0 4px!important}
 .seal{position:absolute;right:-22px;bottom:-20px;width:66px;height:66px}.stamp .seal{animation:press .5s cubic-bezier(.3,1.5,.5,1) 4.4s both}@keyframes press{from{transform:scale(1.9) rotate(-30deg);opacity:0}to{transform:rotate(-9deg);opacity:1}}
-#morn .after{width:fit-content}#morn .act{margin-top:20px}.words .fine{font-size:14.5px!important;line-height:1.45;margin-top:2px!important;max-width:22em;text-shadow:0 0 8px rgba(43,21,48,.7)}
+#morn .after{width:fit-content}#morn .act{margin-top:20px}#morn .link{line-height:44px;min-height:44px;display:inline-block}#morn .link[hidden]{display:none}.words .fine{font-size:14.5px!important;line-height:1.45;margin-top:2px!important;max-width:22em;text-shadow:0 0 8px rgba(10,30,42,.85)}
 #birds{position:absolute;width:clamp(110px,12vw,190px);pointer-events:none;opacity:0}.fly#birds{animation:fly 17s cubic-bezier(.3,.1,.6,1) 5.5s 2 both}.fly path{transform-box:fill-box;transform-origin:50% 80%;animation:flap .42s steps(3) infinite alternate}.fly path:nth-child(2n){animation-duration:.36s;animation-delay:-.2s}@keyframes flap{to{transform:scaleY(-.35)}}@keyframes fly{0%{transform:translate(-78%,-4vh) scale(.42);opacity:0}7%{opacity:1}78%{opacity:1}100%{transform:translate(2vw,-46vh) scale(1);opacity:0}}
 /* ---- scene two: the desk ---- */
 #desk{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;background:#0c101d;opacity:0;transition:opacity .7s;color:#221a18;--top:220px}
@@ -56,14 +56,14 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 #desk h2:focus{outline:0}#desk p{line-height:1.45}
 .mine{font:400 20px/1.4 'Nothing You Could Do',cursive;color:#7c2a1e;margin-bottom:8px;overflow-wrap:anywhere}.mine.big{font-size:clamp(23px,2.2vw,31px);margin-bottom:22px}
 .page p.sub{margin-top:8px;font-size:17px}
-#desk label{margin:0;font-size:15px;font-weight:600}
+#desk label{margin:0;font-size:16px;font-weight:600}
 #desk input,#desk select{font:400 20px/1.3 'Nothing You Could Do',cursive;color:#1c2136;caret-color:#a5281c;width:100%;height:46px;border:0;border-bottom:2px solid #221a18;padding:2px 2px 0;background:none;border-radius:0}
 #desk select{appearance:none;padding-right:16px;background:linear-gradient(45deg,transparent 50%,#221a18 50%) calc(100% - 7px) 21px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,#221a18 50%) calc(100% - 1px) 21px/6px 6px no-repeat}
 #desk input::placeholder{color:#7a6954;font:400 16px Mukta,sans-serif}#em{font:400 17px Mukta,sans-serif!important}#desk input:focus,#desk select:focus{outline:0;border-bottom-color:#a5281c;border-bottom-width:4px}
 #desk [aria-invalid]{border-bottom-color:#a5281c}
 .f3{display:grid;grid-template-columns:1fr 1.7fr 1.2fr;gap:0 16px;margin-top:14px}.f3.t{grid-template-columns:1fr 1fr 1fr}.f1{margin-top:14px}
 .f2{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;margin-top:14px}
-.err{color:#96190f;font-weight:600;margin-top:12px}.err:empty{display:none}#desk .note{font-size:14px;line-height:1.4;color:#4f4133;margin-top:10px;max-width:34em}#which{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#which:empty{display:none}#which button{font:600 16px Mukta,sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid #1c2136;background:none;color:#1c2136;cursor:pointer}#which button:hover{background:#1c2136;color:#f3e6c8}
+.err{color:#96190f;font-weight:600;margin-top:12px}.err:empty{display:none}#desk .note{font-size:15.5px;line-height:1.4;color:#4f4133;margin-top:10px;max-width:34em}#which{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#which:empty{display:none}#which button{font:600 16px Mukta,sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid #1c2136;background:none;color:#1c2136;cursor:pointer}#which button:hover{background:#1c2136;color:#f3e6c8}
 #desk .btn{background:#1c2136;color:#fbeecb;margin-top:20px}#desk .btn:hover{background:#333b5c}
 #desk .link{color:#221a18}#desk :is(.btn,.link,.pick button):focus-visible{outline:3px solid #a5281c;outline-offset:2px}
 .leaf{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:clamp(30px,4vw,60px)}
@@ -73,17 +73,17 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 #nib{position:absolute;left:0;top:0;width:150px;height:150px;transform-origin:0 0;opacity:0;pointer-events:none;overflow:visible;z-index:3}
 .sig{font:400 22px/1.4 'Nothing You Could Do',cursive;color:#1c2136;text-align:center;margin-top:12px;opacity:0;clip-path:inset(0 100% 0 0)}
 .signed .sig{opacity:1;clip-path:inset(0 -5% 0 0);transition:clip-path 1.3s ease .1s}
-#desk .key{font-size:13px;line-height:1.4;color:#4f4133;text-align:center;max-width:40em;margin-top:8px;opacity:0;transition:opacity .6s .8s}.signed .key{opacity:1!important}#desk #edge{color:#8f1f14;font-weight:600}#edge:empty{display:none}
+#hp{position:absolute;left:-9999px;width:1px;height:1px}.ticks{display:grid;gap:8px;margin-top:16px}#desk .ticks label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15.5px;line-height:1.35;cursor:pointer}#desk .ticks a{color:inherit}#desk .ticks input{appearance:auto;color-scheme:light;background:#fff;border:1px solid #1c2136;width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:#1c2136}.note a{color:inherit}details.key summary{cursor:pointer;font-weight:600}#desk .plainly{font-size:16px!important;color:#221a18!important}#desk .key{font-size:14.5px;line-height:1.45;color:#4f4133;text-align:center;max-width:40em;margin-top:8px;opacity:0;transition:opacity .6s .8s}.signed .key{opacity:1!important}#desk #edge{color:#8f1f14;font-weight:600}#edge:empty{display:none}
 .pick{display:flex;gap:6px}.pick button{flex:1;min-height:58px;background:none;border:2px solid transparent;color:inherit;font:400 15px/1.15 Mukta,sans-serif;cursor:pointer;padding:3px 0}
 .pick button b{display:block;font:400 23px/1.1 'IM Fell Double Pica',Georgia,serif}.pick button:hover{border-color:#221a18}.pick button[aria-pressed=true]{background:#1c2136;color:#fbeecb}
 .pick button:disabled{opacity:.5;text-decoration:line-through;cursor:default;border-color:transparent}#ts button{min-height:46px;font-size:18px;border-color:#221a1866}#ts{margin-top:8px}#ds{margin-top:14px}
 #when{font-size:16px;margin-top:8px}
-@media(max-width:899px){.paper{grid-template-columns:1fr;background-image:url(paper-tall.webp);width:min(560px,96vw);margin-bottom:14px;min-height:calc(100vh - var(--top) - 14px);align-content:start}.page{padding:40px 34px 34px}.leaf{order:-1;padding:38px 34px 0}.sheet{width:min(62vw,280px)}.leaf .sig{font-size:19px;margin-top:6px}[data-step='1'] .leaf{display:none}[data-step='3'] .page.words-page,[data-step='2'] .page.words-page{padding-top:16px}#desk .page .btn{width:100%}.pick{gap:3px}.f3,.f1{margin-top:14px}.f3{gap:0 12px}#nib{width:110px;height:110px}[data-step='3'] .sheet{width:min(68vw,280px)}[data-step='3'] #nib{display:none}}
+@media(max-width:899px){.paper{grid-template-columns:1fr;background-image:url(paper-tall.webp);width:min(560px,96vw);margin-bottom:14px;min-height:calc(100vh - var(--top) - 14px);align-content:start}.page{padding:40px 34px 34px}.leaf{order:-1;padding:38px 34px 0}.sheet{width:min(62vw,280px)}.leaf .sig{font-size:19px;margin-top:6px}[data-step='1'] .leaf{display:none}[data-step='3'] .page.words-page,[data-step='2'] .page.words-page{padding-top:16px}#desk .page .btn{width:100%}.pick{gap:3px}.f3,.f1{margin-top:14px}.f3{gap:0 12px}#nib{width:110px;height:110px}[data-step='3'] .leaf{display:grid;grid-template-columns:148px 1fr;gap:0 14px;padding:24px 30px 0;align-items:center}[data-step='3'] .leaf .sheet{width:148px;min-width:0;margin:0}[data-step='3'] .leaf .sig{font-size:16px;line-height:1.5;text-align:left;margin:0}[data-step='3'] .leaf>.key{grid-column:1/-1;text-align:left;margin-top:6px;font-size:15px!important}[data-step='3'] .page.words-page{padding-top:8px}[data-step='3'] #nib{display:none}}
 @media(max-height:520px) and (max-width:899px) and (min-width:560px){.paper{width:94vw;grid-template-columns:1fr 1fr;background-image:url(paper-wide.webp)}.leaf{order:0;padding:36px 34px 20px 24px;justify-content:start}[data-step='1'] .leaf{display:flex}.sheet,[data-step='3'] .sheet{width:min(100%,250px)}#desk .page.words-page{padding:34px 20px 34px 38px}#desk h2{font-size:26px}#desk .f3{gap:0 8px}#ts button{font-size:15px}}
 @media(max-width:700px){.slip{grid-template-columns:88px 1fr;gap:14px;padding:14px 40px 16px 18px;margin-top:12px}#mk{width:88px;height:88px}.slip .hour{font-size:36px!important}.seal{width:56px;height:56px;right:-6px}}
 @media(max-height:520px) and (min-width:560px){.slip{padding:9px 44px 11px 16px;margin-top:6px;grid-template-columns:72px 1fr}#mk{width:72px;height:72px}.slip .hour{font-size:28px!important}.seal{width:48px;height:48px}.words .fine{font-size:13px!important}#morn .act{margin-top:10px}}
 @media(max-width:900px) and (orientation:portrait){#morn .after{position:fixed;width:auto;left:0;right:0;bottom:0;padding:44px 24px 14px;background:linear-gradient(transparent,rgba(17,14,34,.9) 52px)}#morn .after .act{margin:0}#morn .after .fine{font-size:13.5px!important;margin:0!important;max-width:none}}
-@media(max-height:520px) and (min-width:560px){#morn .h{font-size:27px;text-shadow:0 0 10px #2b1530,0 0 3px #2b1530}}
+@media(max-height:520px) and (min-width:560px){#morn .h{font-size:27px;text-shadow:0 0 10px #0d2633,0 0 3px #0d2633}}
 @media(prefers-reduced-motion:reduce){.seal,#birds,#morn>*{animation:none!important}.words,.name,.link{transition:none!important}#desk,.paper,.signed .sig,.ghost{transition:none!important}}
 </style>
 </head>
@@ -91,6 +91,7 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 <main class="scene" id="scene">
 <canvas id="cv" role="img" aria-label="Ink engraving of an old balcony house at night. Every window is dark except one, where a person sits awake with their knees drawn up."></canvas>
 <header><a class="name" href="#scene">Varad Bidwai</a></header>
+<nav class="legal" aria-label="Small print"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></nav>
 <div class="words" id="words">
 <form id="ask">
 <h1>Astrology without the meter running.</h1>
@@ -107,8 +108,8 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 <h1 class="h" id="mh"></h1>
 <div class="slip"><canvas id="mk" aria-hidden="true"></canvas><div><p class="day" id="md"></p><p class="hour" id="mt"></p><p id="mz"></p><p>Fifteen minutes with Varad, by video.</p></div>
 <svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 2C47 1 52 6 58 8S72 14 74 22 79 34 78 41 77 56 70 62 57 76 48 77 31 80 23 75 8 66 5 57 0 42 3 33 7 15 16 10 31 3 40 2Z" fill="#b5812f"/><circle cx="40" cy="40" r="28" fill="none" stroke="#6f4710" stroke-width="1.6"/><circle cx="40" cy="40" r="25" fill="none" stroke="#e8bd6c" stroke-width="1"/><text x="40" y="49" text-anchor="middle" font-family="'IM Fell Double Pica',serif" font-size="25" fill="#54340a">VB</text></svg></div>
-<div class="after"><div class="act"><button class="link" id="mc">Change the time</button></div>
-<p class="fine">A design preview: nothing has been booked, saved or sent. After this call, 30 minutes is ₹999, or ₹799 within 7 days.</p></div>
+<div class="after"><div class="act"><button class="link" id="mc">Change the time</button><a class="link" id="mg" target="_blank" rel="noopener" hidden>Add to calendar</a><button class="link" id="ms" hidden>Save my ticket</button></div>
+<p class="fine" id="mf">A design preview: nothing has been booked, saved or sent. After this call, 30 minutes is ₹999, or ₹799 within 7 days.</p></div>
 </div>
 </div>
 <svg id="birds" viewBox="0 0 260 90" aria-hidden="true" hidden><g fill="none" stroke="#28122c" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40Q22 26 32 40Q42 26 56 38"/><path d="M78 18Q88 7 96 18Q105 7 116 16"/><path d="M92 60Q103 48 112 60Q121 48 134 58"/><path d="M152 34Q161 24 168 34Q176 24 186 32"/><path d="M206 62Q214 53 220 62Q227 53 236 60"/></g></svg>
@@ -124,17 +125,18 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 <div class="f3"><label for="bd">Day<input id="bd" inputmode="numeric" maxlength="2" placeholder="DD" autocomplete="off"></label><label for="bm">Month<select id="bm"><option value="">Month</option></select></label><label for="by">Year<input id="by" inputmode="numeric" maxlength="4" placeholder="YYYY" autocomplete="off"></label></div>
 <div class="f3 t"><label for="bh">Hour<input id="bh" inputmode="numeric" maxlength="2" placeholder="HH" autocomplete="off"></label><label for="bn">Minute<input id="bn" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="off"></label><label for="bp">am or pm<select id="bp"><option value="">am/pm</option><option>am</option><option>pm</option></select></label></div>
 <div class="f1"><label for="bc">Birthplace in India<input id="bc" list="cities" placeholder="Start typing" autocomplete="off"></label><datalist id="cities"></datalist></div>
-<p class="err" id="be" role="alert"></p><div id="which" role="group" aria-label="State"></div><button class="btn">Draw my kundli</button><p class="note">No exact time? Check your birth certificate first. Varad only takes calls with one, because a guessed time gives the wrong chart.</p><p class="note">Your details are for your chart and your call, nothing else. They’re never sold.</p>
+<p class="err" id="be" role="alert"></p><div id="which" role="group" aria-label="State"></div><button class="btn">Draw my kundli</button><p class="note">No exact time? Check your birth certificate first. Varad only takes calls with one, because a guessed time can give the wrong chart.</p><p class="note">Your details are for your chart and your call. They’re never sold, and nobody writes to you about anything else unless you tick yes. <a href="/privacy" target="_blank" rel="noopener">What happens to them</a>.</p>
 </form></div>
 <div data-on="2" hidden><p class="mine big" id="mine2"></p><h2>Give him a moment.</h2><p class="sub">The square first, then where each planet stood when you were born. Tap the page if you’d rather not wait.</p></div>
 <div data-on="3" hidden><h2 id="th3" tabindex="-1">This page is yours now.</h2><p class="sub">Varad reads it with you by video, camera on, in Hindi, Marathi or English. Free, no card needed.</p>
 <form id="tf" novalidate><div class="pick" id="ds" role="group" aria-label="Day"></div><div class="pick" id="ts" role="group" aria-label="Time"></div><p id="when" role="status"></p>
-<div class="f2"><label for="nm">Your name<input id="nm" autocomplete="given-name"></label><label for="em">Email<input id="em" type="email" inputmode="email" autocomplete="email"></label></div>
+<div class="f2 once"><label for="nm">Your name<input id="nm" autocomplete="given-name"></label><label for="em">Email<input id="em" type="email" inputmode="email" autocomplete="email"></label></div>
+<div class="once ticks"><label><input type="checkbox" id="ok0"><span>I’m 18 or over, and I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a></span></label><label><input type="checkbox" id="ok1"><span>Tell me about Varad’s written reading after the call</span></label><label><input type="checkbox" id="ok2"><span>Send me his letters, written for my chart, and a note on my birthday</span></label></div><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="we" role="alert"></p><div class="act" style="margin-top:0"><button class="btn">Keep this time</button><button type="button" class="link" id="redo" style="margin-top:20px">Fix my birth details</button></div></form></div>
 </div>
 <div class="page leaf" id="leaf"><div class="sheet"><svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0ZM0 0 100 100M100 0 0 100M50 0 100 50 50 100 0 50Z"/></svg><canvas id="kc" role="img" aria-label="A North Indian kundli"></canvas>
 <svg id="nib" viewBox="0 0 150 150" aria-hidden="true"><path d="M4 9 20 30 142 158 154 146 30 20Z" fill="#1a0f0a" opacity=".22"/><path d="M0 0C5 10 9 20 15 27L25 17C19 10 10 5 0 0Z" fill="#c9973f" stroke="#1c1512" stroke-width="1.3"/><path d="M1 1 15 15" stroke="#1c1512" stroke-width="1"/><circle cx="14" cy="14" r="1.7" fill="#1c1512"/><path d="M13 28 28 13 38 23 23 38Z" fill="#e0b25a" stroke="#1c1512" stroke-width="1.3"/><path d="M17 31 31 17M20 34 34 20" stroke="#1c1512" stroke-width="1"/><path d="M23 38C40 58 88 112 132 146 139 151 151 139 146 132 112 88 58 40 38 23Z" fill="#5d2418" stroke="#1c1512" stroke-width="1.4"/><path d="M38 29C62 48 104 92 137 134M34 33C58 54 96 94 128 130" stroke="#d98d5b" stroke-width="1.3" fill="none" opacity=".85"/></svg></div>
-<p class="sig"><span id="sig"></span><br><span id="sig2"></span></p><p class="key">As rising sign, Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu. Numbers are signs, 1 Aries to 12 Pisces. Lahiri ayanamsa. Town positions from GeoNames, CC BY 4.0.</p><p class="key" id="edge"></p></div>
+<p class="sig"><span id="sig"></span><br><span id="sig2"></span></p><p class="key plainly" id="plain"></p><details class="key"><summary>What the letters mean</summary>As rising sign, Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu. Numbers are signs, 1 Aries to 12 Pisces. Lahiri ayanamsa. Town positions from GeoNames, CC BY 4.0.</details><p class="key" id="edge"></p></div>
 </div>
 </section>
 <script src="astronomy.js"></script>
@@ -199,9 +201,20 @@ function go(on,fast){
 }
 $('ask').onsubmit=e=>{e.preventDefault();q.blur();mine=q.value.trim();go(true)};
 $('undo').onclick=()=>go(false);
+/* the real thing: what happens next, a calendar entry, and a ticket to keep */
+function settled(b){if(!b.live)return;const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),end=new Date(+b.at+9e5),link=location.origin+'/call?t='+b.live.token;
+  $('mf').textContent=(b.live.mailed?`You’re booked. The link is on its way to ${b.email}.`:'You’re booked, but the email didn’t go out. Add it to your calendar now, because that carries your link.')+' After this call, 30 minutes is ₹999, or ₹799 within 7 days.';
+  $('mg').hidden=$('ms').hidden=false;$('mg').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Call with Varad Bidwai')+`&dates=${z(b.at)}/${z(end)}&details=`+encodeURIComponent('Open your call here: '+link);
+  $('ms').onclick=()=>ticket(b)}
+async function ticket(b){const c=document.createElement('canvas'),W=1080,H=1350,g=c.getContext('2d');c.width=W;c.height=H;const im=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
+  try{const a=await im('still-dawn.webp'),k=Math.max(W/a.width,H/a.height);g.drawImage(a,-(a.width*k-W)*.42,H-a.height*k,a.width*k,a.height*k);const p=await im('paper-tall.webp');g.drawImage(p,70,70,W-140,600)}catch{g.fillStyle='#f4e8cf';g.fillRect(0,0,W,H)}
+  g.fillStyle='#221a18';g.textBaseline='top';g.font="64px 'IM Fell Double Pica',serif";g.fillText($('mh').textContent.replace('Good morning, ','').replace(/\.$/,'')+',',130,128,820);g.font='600 34px Mukta,sans-serif';g.fillText($('md').textContent,130,222);g.font="104px 'IM Fell Double Pica',serif";g.fillText(b.time,130,268);g.font='30px Mukta,sans-serif';g.fillText('India time. Fifteen minutes with Varad.',130,392);g.drawImage(b.kundli,676,150,290,290);
+  if(b.question){g.fillStyle='#96190f';let z=40;do{g.font=`${z}px 'Nothing You Could Do',cursive`;z-=2}while(g.measureText(b.question).width>820&&z>18);g.fillText(b.question,130,500)}
+  g.fillStyle='#221a18';g.font='26px Mukta,sans-serif';g.fillText('varadbidwai.com',130,590);
+  c.toBlob(o=>{const l=document.createElement('a');l.href=URL.createObjectURL(o);l.download='My call with Varad.png';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)},'image/png')}
 /* and then it is morning */
 window.Morning={async come(b){
-  $('mh').textContent=`Good morning, ${b.name===b.name.toLowerCase()?b.name.replace(/(^|\s)\S/g,c=>c.toUpperCase()):b.name}.`;$('md').textContent=(b.near?b.near+', '+b.day.split(', ')[1]:b.day);$('mt').textContent=b.time;$('mz').textContent=b.zone||'';
+  $('mh').textContent=`Good morning, ${b.name===b.name.toLowerCase()?b.name.replace(/(^|\s)\S/g,c=>c.toUpperCase()):b.name}.`;$('md').textContent=(b.near?b.near+', '+b.day.split(', ')[1]:b.day);$('mt').textContent=b.time;$('mz').textContent=b.zone||'';settled(b);
   $('yes').hidden=true;$('morn').hidden=false;diveAt=0;words.style.transition='';words.style.opacity='';document.querySelector('header').style.opacity='';th.style.opacity=0;scene.inert=false;
   const c=$('mk'),d=Math.min(devicePixelRatio||1,2.5),s=c.clientWidth*d;c.width=c.height=s;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(b.kundli,0,0,s,s);
   frame();await Promise.race([loadDawn().catch(()=>{}),wait(3000)]);dawnAt=performance.now()+(still?-1e5:1500);{const q=v=>[(1106-far.x)/far.w*W,(v-far.y)/far.h*H],[x,y]=q(1420);$('birds').style.cssText=`left:${x}px;top:${y}px`}scene.classList.add('day-lit');$('morn').classList.add('stamp');$('birds').toggleAttribute('hidden',still);$('birds').classList.add('fly');$('morn').focus({preventScroll:true});kick();
@@ -257,10 +270,10 @@ if(dawn>0.){float rise=smoothstep(.06,.92,dawn);vec2 sun=vec2(1106.,mix(1800.,12
 float a2=(u.y<0.||u.x<0.||u.x>1.||u.y>1.)?0.:texture2D(dink,u).r,dp=texture2D(dmask,u).r;
 float still_=max(open,hush(calm,.09)*hush(calm3,.055)),near=exp(-ds*ds/360000.),day=smoothstep(.3,1.,dawn);
 float y=w.y+(1.-rise)*330.;
-vec3 sky=mix(vec3(.085,.105,.235),vec3(.30,.17,.36),smoothstep(560.,1010.,y));sky=mix(sky,vec3(.80,.35,.33),smoothstep(960.,1360.,y));sky=mix(sky,vec3(1.,.68,.36),smoothstep(1290.,1640.,y));
-vec3 morn=mix(vec3(.17,.30,.47),vec3(.42,.38,.53),smoothstep(600.,1030.,y));morn=mix(morn,vec3(.88,.50,.42),smoothstep(980.,1370.,y));morn=mix(morn,vec3(1.,.78,.47),smoothstep(1300.,1620.,y));sky=mix(sky,morn,smoothstep(.45,1.,dawn)*.9);
+vec3 sky=mix(vec3(.085,.105,.235),vec3(.085,.20,.29),smoothstep(560.,1010.,y));sky=mix(sky,vec3(.36,.42,.36),smoothstep(1000.,1360.,y));sky=mix(sky,vec3(.95,.72,.36),smoothstep(1250.,1640.,y));
+vec3 morn=mix(vec3(.10,.26,.35),vec3(.20,.42,.45),smoothstep(600.,1000.,y));morn=mix(morn,vec3(.80,.72,.48),smoothstep(960.,1300.,y));morn=mix(morn,vec3(.95,.80,.48),smoothstep(1240.,1560.,y));sky=mix(sky,morn,smoothstep(.45,1.,dawn)*.9);
 sky*=mix(.74,1.,max(open,hush(calm,.42)));
-sky+=vec3(.42,.20,.05)*exp(-ds/250.)*rise+vec3(.10,.04,.02)*near;
+sky+=vec3(.26,.19,.05)*exp(-ds/250.)*rise+vec3(.05,.04,.01)*near;
 vec3 b,s;
 if(dp<.05){
   // cut rays, each one a tapering stroke that runs outward as the sun lifts
@@ -270,15 +283,15 @@ if(dp<.05){
   b=sky;s=mix(sky,vec3(1.,.84,.56),.62);a2=max(a2*.8,ray*(1.-.55*smoothstep(420.,1200.,ds)))*mix(.0,1.,still_);
   // the sun itself, cut with lines that thicken toward the bottom
   float e=1.-smoothstep(226.,229.,ds+n(w/15.)*3.),cut=smoothstep(-40.,235.,sd.y),ln=abs(fract((sd.y+n(vec2(w.x/70.,sd.y/40.))*7.)/19.)-.5);
-  vec3 disc=mix(vec3(1.,.90,.62),vec3(1.,.60,.30),smoothstep(-200.,220.,sd.y));disc=mix(disc,vec3(.90,.34,.24),smoothstep(ln-.05,ln+.05,cut*.42)*step(.02,cut));
+  vec3 disc=vec3(.80,.28,.16);disc=mix(disc,vec3(.96,.80,.48),smoothstep(ln-.05,ln+.05,cut*.42)*step(.02,cut));
   b=mix(b,disc,e);a2*=1.-e;
 }else{
-  b=dp<.35?vec3(.36,.18,.34):dp<.50?vec3(.215,.115,.265):dp<.585?vec3(.135,.075,.185):dp<.64?vec3(.105,.075,.175):vec3(.066,.070,.158);
+  b=dp<.35?vec3(.26,.42,.43):dp<.50?vec3(.15,.27,.32):dp<.585?vec3(.085,.17,.23):dp<.64?vec3(.10,.22,.18):vec3(.060,.105,.165);
   float mist=(dp<.585?1.:.35)*smoothstep(1500.,1900.,w.y)*(1.-smoothstep(1960.,2150.,w.y))*n(vec2(w.x/330.-t*.05,w.y/90.));
-  b+=vec3(.30,.11,.05)*near*(dp<.35?1.:.42)+vec3(.30,.15,.17)*mist*.55*day;
-  float k2=ds/1250.;vec3 gold=vec3(1.,.83,.52),rose=vec3(.97,.60,.50),slate=vec3(.64,.62,.80);
+  b+=vec3(.13,.10,.02)*near*(dp<.35?1.:.42)+vec3(.22,.22,.16)*mist*.55*day;b*=mix(.62,1.,day);
+  float k2=ds/1250.;vec3 gold=vec3(1.,.83,.52),rose=vec3(.96,.84,.62),slate=vec3(.62,.72,.76);
   s=mix(mix(gold,rose,smoothstep(.15,.62,k2)),slate,smoothstep(.62,1.15,k2));
-  if(dp<.35)s=vec3(.86,.44,.42);else if(dp<.50)s=mix(vec3(.80,.45,.45),s,.35);else if(dp>.68&&dp<.725||dp>.64&&dp<.725&&w.y<1910.)s=mix(s,vec3(1.,.50,.32),.55);else if(dp>.825||dp>.585&&dp<.64)s=mix(s,vec3(.80,.80,.46),.45);
+  if(dp<.35)s=vec3(.60,.72,.66);else if(dp<.50)s=mix(vec3(.46,.62,.62),s,.3);else if(dp>.68&&dp<.725||dp>.64&&dp<.725&&w.y<1910.)s=mix(s,vec3(.93,.52,.30),.5);else if(dp>.825||dp>.585&&dp<.64)s=mix(s,vec3(.80,.80,.46),.45);
   // a low sun rakes across, so the strokes do not all burn alike
   s*=mix(.80,1.08,n(w/vec2(160.,60.)))*mix(.72,1.,day);a2*=mix(.05,1.,still_);
 }

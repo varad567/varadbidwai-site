@@ -58,10 +58,10 @@ function loop(n){if(!on||!live)return;if(n-last>30){last=n;paint(n)}raf=requestA
 addEventListener('resize',()=>{if(on){const f=document.activeElement;if(f&&/INPUT|SELECT/.test(f.tagName)&&innerWidth===W)return;lay();if(drawn)chart(true)}});
 
 /* ---- coming in, going back ---- */
-window.Desk={warm:room,again(){days();on=true;desk.hidden=false;lay();step('3');up=performance.now()-9000;begin();requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));$('th3').focus({preventScroll:true})},async open(question,back){
+window.Desk={warm:room,again(){fetchTimes().then(()=>{pick=null;days()});for(const e of document.querySelectorAll('.once'))e.hidden=!!moving;days();on=true;desk.hidden=false;lay();step('3');up=performance.now()-9000;begin();requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));$('th3').focus({preventScroll:true})},async open(question,back){
   await Promise.race([room(),new Promise(r=>setTimeout(r,2500))]);on=true;desk.hidden=false;lay();$('mine').textContent=question||'';$('mine').hidden=!question;$('mine2').textContent=question||'';$('mine2').hidden=!question;$('home').onclick=()=>{on=false;desk.classList.remove('in');desk.hidden=true;back()};
   up=performance.now();begin()
-  requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));setTimeout(()=>$('dh').focus({preventScroll:true}),still?0:900);days();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));setTimeout(()=>$('dh').focus({preventScroll:true}),still?0:900);said=question;days();fetchTimes().then(ok=>{days();if(!ok)$('we').textContent='The call times aren’t loading. Check your connection and open this page again.'});
 }};
 const step=n=>{desk.dataset.step=n;for(const e of desk.querySelectorAll('[data-on]'))e.hidden=!e.dataset.on.includes(n)};step('1');
 
@@ -74,7 +74,8 @@ function birth(){
   if(!(h>=1&&h<=12))return bad('bh','Add the hour, from 1 to 12.');if(!(n>=0&&n<=59))return bad('bn','Add the minutes, from 0 to 59.');if(!$('bp').value)return bad('bp','Was that am or pm?');if(!c)return bad('bc','Choose your birthplace from the list. If it’s missing, pick the nearest bigger town in India.');if(cs.length>1)return{id:'bc',m:`There’s more than one ${c.p[0]}. Which state?`,pick:cs};
   if(Date.UTC(y,m-1,d)>Date.now()+5.5*36e5)return bad('by','That day hasn’t come yet.');
   const H=h%12+($('bp').value==='pm'?12:0);if(Date.UTC(y,m-1,d,H,n)-5.5*36e5>Date.now())return bad('by','That moment hasn’t come yet.');
-  return{ok:1,seed:[d,m,y,h,n,c.k].join(),k:Kundli.cast(y,m,d,H,n,c.p[2],c.p[3]),date:`${d} ${MON[m-1]} ${y}`,time:`${h}.${String(n).padStart(2,'0')} ${$('bp').value}`,c:c.full};
+  {const a=ist();if(Date.UTC(y+18,m-1,d)>Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate()))return bad('by','Calls are for people aged 18 and over.')}
+  return{ok:1,send:{birth_date:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,birth_time:`${String(H).padStart(2,'0')}:${String(n).padStart(2,'0')}`,birth_place:c.full},seed:[d,m,y,h,n,c.k].join(),k:Kundli.cast(y,m,d,H,n,c.p[2],c.p[3]),date:`${d} ${MON[m-1]} ${y}`,time:`${h}.${String(n).padStart(2,'0')} ${$('bp').value}`,c:c.full};
 }
 const tell=(box,r)=>{$(box).textContent=r.m;if(box==='be')$('which').replaceChildren(...(r.pick||[]).map(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.p[1];b.onclick=()=>{$('bc').value=x.full;$('bc').removeAttribute('aria-invalid');$('which').replaceChildren();$('bf').requestSubmit()};return b}));const e=$(r.id);if(!e)return;e.setAttribute('aria-invalid','true');e.focus();e.addEventListener('input',()=>{e.removeAttribute('aria-invalid');$(box).textContent='';if(box==='be')$('which').replaceChildren()},{once:true})};
 let born=null,drawn=false;
@@ -106,6 +107,7 @@ function put(w,part){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle'
   if(part<1){ctx.beginPath();ctx.rect(w.x-w.z,w.y-w.z,w.z*2*part,w.z*2);ctx.clip()}
   ctx.fillText(w.t,w.x,w.y);if(!w.num){ctx.lineWidth=w.z*.035;ctx.strokeStyle='#1c2136';ctx.strokeText(w.t,w.x,w.y)}ctx.restore()}
 function tellChart(){const k=born.k;kc.setAttribute('aria-label',`Your kundli. Rising sign ${SIGNS[k.houses[0].sign-1]}. `+k.houses.map((h,i)=>{const w=h.in.filter(x=>x!=='As');return w.length?`House ${i+1}, ${SIGNS[h.sign-1]}: ${w.map(x=>Kundli.NAMES[x]).join(', ')}.`:''}).filter(Boolean).join(' '));
+  const at=p=>SIGNS[k.houses.find(h=>h.in.includes(p)).sign-1];$('plain').textContent=`${at('As')} was rising in the east at that minute, and the Moon was in ${at('Mo')}. The rest of the letters show where everything else stood.`;
   $('edge').textContent=k.edge.includes('As')?'Your rising sign changes within about two minutes of this time, so it’s worth double-checking your birth record.':''}
 function chart(now){
   const id=++run,S=kc.clientWidth,d=Math.min(devicePixelRatio||1,2.5),nib=$('nib');kc.width=kc.height=S*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,S,S);ctx.lineCap='round';ctx.strokeStyle=ctx.fillStyle='#1c2136';skip=false;drawn=true;
@@ -133,23 +135,37 @@ function chart(now){
 $('leaf').addEventListener('click',()=>{if(desk.dataset.step==='2')skip=true});
 
 /* ---- a time: three a day, a week ahead ---- */
-const TIMES=[[18,0],[18,30],[19,0]],CLOSED=['2026-12-25'];let D=[],sel=0,pick=null;const tl=t=>`${t[0]-12}:${String(t[1]).padStart(2,'0')} pm`;
-function days(){const n=ist(),min=n.getUTCHours()*60+n.getUTCMinutes();D=[...Array(8)].map((_,i)=>{const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+i));return{key:d.toISOString().slice(0,10),day:DAYS[d.getUTCDay()],n:d.getUTCDate(),m:MON[d.getUTCMonth()],near:['Today','Tomorrow'][i],off:CLOSED.includes(d.toISOString().slice(0,10)),times:TIMES.filter(t=>i||t[0]*60+t[1]>min+30)}}).filter(d=>d.off||d.times.length).slice(0,7);sel=D.findIndex(d=>!d.off);if(pick){const i=D.findIndex(d=>d.key===pick.key&&d.times.some(t=>tl(t)===pick.t));if(i<0)pick=null;else sel=pick.i=i}show()}
+const LIVE=document.documentElement.dataset.live==='1';
+let TIMES=[[18,0],[18,30],[19,0]],CLOSED=['2026-12-25'],OPEN=null,moving=null,said=null;let D=[],sel=0,pick=null;const tl=t=>`${t[0]%12||12}:${String(t[1]).padStart(2,'0')} ${t[0]<12?'am':'pm'}`;
+/* on the real site the times come from the booking database and nowhere else */
+async function fetchTimes(){if(!LIVE)return true;try{const r=await fetch('/api/slots'),j=await r.json();if(!j.slots)throw 0;OPEN={};for(const s of j.slots){const d=new Date(Date.parse(s)+198e5);(OPEN[d.toISOString().slice(0,10)]??=[]).push([d.getUTCHours(),d.getUTCMinutes()])}return true}catch{OPEN={};return false}}
+function days(){const n=ist(),min=n.getUTCHours()*60+n.getUTCMinutes();D=[...Array(8)].map((_,i)=>{const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+i)),key=d.toISOString().slice(0,10),times=(LIVE?OPEN?.[key]||[]:TIMES).filter(t=>i||t[0]*60+t[1]>min+30);return{key,day:DAYS[d.getUTCDay()],n:d.getUTCDate(),m:MON[d.getUTCMonth()],near:['Today','Tomorrow'][i],off:LIVE?!times.length:CLOSED.includes(key),times}}).filter((d,i)=>d.off?i:d.times.length).slice(0,7);sel=Math.max(0,D.findIndex(d=>!d.off));if(pick){const i=D.findIndex(d=>d.key===pick.key&&d.times.some(t=>tl(t)===pick.t));if(i<0)pick=null;else sel=pick.i=i}show()}
 /* the slot as a real moment, so it can be shown on the visitor's own clock too */
-const local=()=>{const[h,m]=pick.t.match(/\d+/g).map(Number),at=new Date(Date.parse(pick.key+'T00:00:00Z')+((h+12)*60+m-330)*6e4);if(at.getTimezoneOffset()===-330)return'';return at.toLocaleString('en-IN',{weekday:'long',hour:'numeric',minute:'2-digit',hour12:true})+' where you are'};
+const moment=()=>{const[h,m]=pick.t.match(/\d+/g).map(Number);return new Date(Date.parse(pick.key+'T00:00:00Z')+((h%12+(pick.t.endsWith('pm')?12:0))*60+m-330)*6e4)};
+const local=()=>{const at=moment();if(at.getTimezoneOffset()===-330)return'';return at.toLocaleString('en-IN',{weekday:'long',hour:'numeric',minute:'2-digit',hour12:true})+' where you are'};
 function show(focus){
   $('ds').innerHTML=D.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}" ${d.off?'disabled':''} aria-label="${d.near||d.day}, ${d.n} ${d.m}${d.off?', no calls':''}"><span>${d.near==='Today'?'Today':d.day.slice(0,3)}</span><b>${d.n}</b></button>`).join('');
   $('ts').innerHTML=D[sel].times.map(t=>`<button type="button" data-t="${tl(t)}" aria-pressed="${!!pick&&pick.i===sel&&pick.t===tl(t)}">${tl(t)}</button>`).join('');
   $('when').textContent=pick?`${D[pick.i].near||D[pick.i].day}, ${D[pick.i].n} ${D[pick.i].m}, ${pick.t} India time${local()?`, ${local()}`:''}.`:`${D[sel].near||D[sel].day}, ${D[sel].n} ${D[sel].m}. India time.`;
+  if(LIVE&&OPEN&&D.every(d=>d.off))$('when').textContent='Every time is taken this week. A new evening opens each day, so try again tomorrow.';
   if(focus)desk.querySelector(focus)?.focus({preventScroll:true});
 }
 $('ds').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;if(pick&&pick.i!==sel)pick=null;show(`#ds [data-i="${sel}"]`)};
 $('ts').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick={i:sel,key:D[sel].key,t:b.dataset.t};$('we').textContent='';show(`#ts [data-t="${pick.t}"]`)};
-$('tf').onsubmit=e=>{e.preventDefault();const had=pick;days();if(had&&!pick){$('we').textContent='That time has just gone. Pick another one.';$('ts').querySelector('button').focus();return}if(!pick){$('we').textContent='Pick one of the times first.';$('ts').querySelector('button').focus();return}
+let busy=false;
+const WRONG={taken:'Someone has just taken that time. Pick another one.',used:'You’ve already booked your free call. The link in your email lets you move it.',slow:'That’s a lot of bookings from one place today. Try again tomorrow.',closed:'That call can’t be changed any more.',terms:'Please read the terms and tick the first box.',young:'Calls are for people aged 18 and over.',birth:'That birth time hasn’t come yet. Check your birth details.'};
+$('tf').onsubmit=async e=>{e.preventDefault();if(busy)return;const had=pick;days();if(had&&!pick){$('we').textContent='That time has just gone. Pick another one.';$('ts').querySelector('button')?.focus();return}if(!pick){$('we').textContent='Pick one of the times first.';$('ts').querySelector('button')?.focus();return}
   if(!$('nm').value.trim())return tell('we',{id:'nm',m:'What should Varad call you?'});if(!/^\S+@\S+\.\S{2,}$/.test($('em').value.trim()))return tell('we',{id:'em',m:'Add an email the call link can reach.'});
-  $('we').textContent='';const x=D[pick.i];document.activeElement.blur();
+  if(LIVE&&!moving&&!$('ok0').checked)return tell('we',{id:'ok0',m:'Please read the terms and tick the first box.'});
+  $('we').textContent='';const x=D[pick.i];let done=null;
+  if(LIVE){busy=true;const go=$('tf').querySelector('.btn'),was=go.textContent;go.textContent='Keeping it…';go.setAttribute('aria-disabled','true');
+    try{const r=await fetch(moving?'/api/manage':'/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(moving?{t:moving,do:'move',starts_at:moment().toISOString()}:{name:$('nm').value.trim(),email:$('em').value.trim(),question:said||'',starts_at:moment().toISOString(),...born.send,offers:$('ok1').checked,letters:$('ok2').checked,terms:'2026-12-23',website:$('hp').value})});done=await r.json()}catch{done={error:'down'}}
+    busy=false;go.textContent=was;go.removeAttribute('aria-disabled');
+    if(!done.ok){$('we').textContent=WRONG[done.error]||(done.error==='check'?'Something in the form doesn’t look right. Check your name and email.':'We couldn’t save that. Your details are still here, so try again in a minute.');if(done.error==='taken'){pick=null;await fetchTimes();days()}return}
+    moving=done.token}
+  document.activeElement.blur();
   on=false;desk.classList.remove('in');setTimeout(()=>desk.hidden=true,still?0:700);
-  Morning.come({name:$('nm').value.trim(),day:`${x.day}, ${x.n} ${x.m}`,time:pick.t,zone:'India time'+(local()?`\n${local()}`:''),near:x.near,kundli:kc})};
+  Morning.come({name:$('nm').value.trim(),day:`${x.day}, ${x.n} ${x.m}`,time:pick.t,zone:'India time'+(local()?`\n${local()}`:''),near:x.near,kundli:kc,live:done,email:$('em').value.trim(),at:moment(),question:said})};
 /* keep what was typed if the page updates */
 const ids=['bd','bm','by','bh','bn','bp','bc','nm','em'];window.DeskState={save:()=>Object.fromEntries(ids.map(i=>[i,$(i).value])),load:s=>{if(s)ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]})}};
 }

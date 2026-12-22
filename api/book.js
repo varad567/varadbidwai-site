@@ -1,0 +1,33 @@
+const { rpc, route, visitor } = require('../lib/core');
+const { post, tellVarad } = require('../lib/mail');
+const Kundli = require('../kundli.js'), PLACES = require('../places.js');
+const TERMS = '2026-12-23'; // the date at the foot of /terms; change both together
+const AT = new Map(PLACES.map(p => [`${p[0]}, ${p[1]}`, p]));
+
+// {"As":{"s":12,"h":1}, ...}: sign and house, which is what newsletters are matched on
+const placements = k => Object.fromEntries(k.houses.flatMap((h, i) => h.in.map(p => [p, { s: h.sign, h: i + 1 }])));
+
+module.exports = route(['POST'], async (req, res, b) => {
+  const bad = f => res.status(400).json({ error: 'check', field: f });
+  const name = String(b.name || '').trim(), email = String(b.email || '').trim().toLowerCase(), question = String(b.question || '').trim().slice(0, 200);
+  if (b.website) return res.status(200).json({ ok: true }); // a box people can't see; only robots fill it
+  if (!name || name.length > 80 || /https?:|www\./i.test(name)) return bad('name');
+  if (email.length > 200 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) return bad('email');
+  const d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(b.birth_date || ''), t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(b.birth_time || ''), place = AT.get(b.birth_place), at = Date.parse(b.starts_at);
+  const real = d && new Date(Date.UTC(+d[1], d[2] - 1, +d[3]));
+  if (!d || +d[1] < 1946 || real.getUTCMonth() !== d[2] - 1 || real > Date.now()) return bad('birth_date');
+  const adult = new Date(Date.now() + 198e5); adult.setUTCFullYear(adult.getUTCFullYear() - 18);
+  if (real > adult) return res.status(409).json({ error: 'young' });
+  if (b.terms !== TERMS) return res.status(409).json({ error: 'terms' });
+  if (!t) return bad('birth_time');
+  if (!place) return bad('birth_place');
+  if (!Number.isFinite(at)) return bad('starts_at');
+  if (!(await rpc('allow_try', { p_who: visitor(req), p_what: 'book', p_max: 6, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
+  const chart = placements(Kundli.cast(+d[1], +d[2], +d[3], +t[1], +t[2], place[2], place[3]));
+  const r = await rpc('book_call', { p: { name, email, question, starts_at: new Date(at).toISOString(), birth_date: b.birth_date, birth_time: b.birth_time, birth_place: b.birth_place, lat: place[2], lng: place[3], chart, offers: b.offers === true, letters: b.letters === true, terms: TERMS } });
+  if (r.error) return res.status(409).json({ error: r.error });
+  // the booking is safe now; a mail problem must never look like a failed booking
+  let mailed = false;
+  try { mailed = await post(r.id); await tellVarad(await rpc('booking_view', { p_token: r.token }), 'new'); } catch (e) { console.error('after booking', e.message); }
+  return res.status(200).json({ ok: true, token: r.token, starts_at: r.starts_at, mailed });
+});
