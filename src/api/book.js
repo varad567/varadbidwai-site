@@ -1,6 +1,6 @@
 const { rpc, route, visitor } = require('../lib/core');
 const { post, tellVarad } = require('../lib/mail');
-const Kundli = require('../kundli.js'), PLACES = require('../places.js');
+const Kundli = require('../../public/kundli.js'), PLACES = require('../../public/places.js');
 const TERMS = '2026-12-23'; // the date at the foot of /terms; change both together
 const AT = new Map(PLACES.map(p => [`${p[0]}, ${p[1]}`, p]));
 

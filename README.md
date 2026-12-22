@@ -1,13 +1,12 @@
 # varadbidwai.com
 
-Website for Varad Bidwai's astrology calls. A visitor asks a question at night, gives their birth details, watches their kundli being drawn, and picks a free 15-minute call.
+Website for Varad Bidwai's astrology calls. A visitor asks a question at night, gives their birth details, watches their kundli being drawn, and books a free 15-minute call.
 
-This is a working design. Nothing is booked, saved or sent yet.
+- `public/`: everything visitors see. `index.html` is the town, `desk.js` the desk and booking form, `kundli.js` the chart calculation, `call.html` the video room, `manage.html` moving or cancelling
+- `src/worker.js`: runs on Cloudflare for `/api/*` and the morning job. The routes are in `src/api`, the letters in `src/lib/mail.js`
+- `supabase/migrations/`: the database
+- `wrangler.jsonc`: Cloudflare settings. Secret keys are listed in `.env.example` and live only in Cloudflare
 
-- `index.html`: the town at night, the sunrise, and the page styles
-- `desk.js`: the birth form, the pen that draws the chart, and the call times
-- `kundli.js`: the chart calculation (Lahiri ayanamsa, mean Rahu, whole-sign houses)
-- `places.js`: Indian towns from GeoNames (CC BY 4.0)
-- `astronomy.js`: Astronomy Engine (MIT)
+Test: `npm install`, then `npm test`. It runs the real worker against a private copy of the database, with pretend mail and video. `node test/ready.mjs` lists what must be filled in before launch.
 
-To run it, serve the folder with any static server, for example `python3 -m http.server`.
+Town data from GeoNames (CC BY 4.0). `astronomy.js` is Astronomy Engine (MIT).

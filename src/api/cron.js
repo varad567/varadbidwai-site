@@ -1,0 +1,18 @@
+// each morning: birthday letters, another try for any email that failed, and forgetting people after two years.
+// It runs three times so one bad moment doesn't cost anyone their birthday letter; nothing is ever sent twice.
+const { env, rpc, route, same } = require('../lib/core');
+const { letters, send, post } = require('../lib/mail');
+const MOST = 15; // the free plan allows 50 outside calls per run; the rest go in the next run
+async function morning() {
+  const mailed = await post(); let gifts = 0, failed = 0;
+  for (const g of (await rpc('birthdays_today')).slice(0, MOST)) {
+    try { await send(g.email, letters.birthday(g), 'gift-' + g.gift_id); await rpc('gift_done', { p_id: g.gift_id }); gifts++; }
+    catch (e) { failed++; console.error('gift', e.message); await rpc('gift_done', { p_id: g.gift_id, p_error: e.message.slice(0, 200) }).catch(() => {}); }
+  }
+  return { mailed, gifts, failed, forgotten: await rpc('forget_old') };
+}
+module.exports = route(['GET'], async (req, res) => {
+  if (!env('CRON_SECRET') || !same(req.headers.authorization || '', 'Bearer ' + env('CRON_SECRET'))) return res.status(401).json({ error: 'no' });
+  return res.status(200).json(await morning());
+});
+module.exports.morning = morning;
