@@ -61,7 +61,7 @@ addEventListener('resize',()=>{if(on){const f=document.activeElement;if(f&&/INPU
 const tuck=()=>{const low=desk.dataset.step==='3'&&innerWidth<900&&innerHeight>=520;($(low?'under':'leaf')).append($('plain'),$('letters'),$('edge'))};
 addEventListener('resize',()=>tuck());
 window.Desk={warm:room,again(){fetchTimes().then(()=>{pick=null;days()});for(const e of document.querySelectorAll('.once'))e.hidden=!!moving;days();on=true;desk.hidden=false;lay();step('3');up=performance.now()-9000;begin();requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));$('th3').focus({preventScroll:true})},async open(question,back){
-  await Promise.race([room(),new Promise(r=>setTimeout(r,2500))]);on=true;desk.hidden=false;lay();$('mine').textContent=question||'';$('mine').hidden=!question;$('mine2').textContent=question||'';$('mine2').hidden=!question;$('home').onclick=()=>{on=false;run++;desk.classList.remove('in');desk.hidden=true;back()};
+  await Promise.race([room(),new Promise(r=>setTimeout(r,2500))]);on=true;desk.hidden=false;lay();$('mine').textContent=question||'';$('mine').hidden=!question;$('mine2').textContent=question||'';$('mine2').hidden=!question;$('home').onclick=()=>{on=false;run++;if(moving&&kept){desk.classList.remove('in');setTimeout(()=>desk.hidden=true,still?0:700);return Morning.come(kept)}desk.classList.remove('in');desk.hidden=true;back()};
   if(desk.dataset.step==='2')finish();up=performance.now();begin()
   requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));setTimeout(()=>on&&$(desk.dataset.step==='3'?'th3':'dh').focus({preventScroll:true}),still?0:900);said=question;days();fetchTimes().then(ok=>{days();if(!ok)$('we').textContent='The call times aren’t loading. Check your connection and open this page again.'});
 }};
@@ -140,7 +140,7 @@ $('leaf').addEventListener('click',()=>{if(desk.dataset.step==='2')skip=true});
 
 /* ---- a time: three a day, a week ahead ---- */
 const LIVE=document.documentElement.dataset.live==='1';
-let TIMES=[[18,0],[18,30],[19,0]],CLOSED=['2026-12-25'],OPEN=null,moving=null,said=null;let D=[],sel=0,pick=null;const tl=t=>`${t[0]%12||12}:${String(t[1]).padStart(2,'0')} ${t[0]<12?'am':'pm'}`;
+let TIMES=[[18,0],[18,30],[19,0]],CLOSED=['2026-12-25'],OPEN=null,moving=null,kept=null,said=null;let D=[],sel=0,pick=null;const tl=t=>`${t[0]%12||12}:${String(t[1]).padStart(2,'0')} ${t[0]<12?'am':'pm'}`;
 /* on the real site the times come from the booking database and nowhere else */
 async function fetchTimes(){if(!LIVE)return true;try{const r=await fetch('/api/slots'),j=await r.json();if(!j.slots)throw 0;OPEN={};for(const s of j.slots){const d=new Date(Date.parse(s)+198e5);(OPEN[d.toISOString().slice(0,10)]??=[]).push([d.getUTCHours(),d.getUTCMinutes()])}return true}catch{OPEN={};return false}}
 function days(){const n=ist(),min=n.getUTCHours()*60+n.getUTCMinutes();D=[...Array(8)].map((_,i)=>{const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+i)),key=d.toISOString().slice(0,10),times=(LIVE?OPEN?.[key]||[]:TIMES).filter(t=>i||t[0]*60+t[1]>min+30);return{key,day:DAYS[d.getUTCDay()],n:d.getUTCDate(),m:MON[d.getUTCMonth()],near:['Today','Tomorrow'][i],off:LIVE?!times.length:CLOSED.includes(key),times}}).filter((d,i)=>d.off?i:d.times.length).slice(0,7);sel=Math.max(0,D.findIndex(d=>!d.off));if(pick){const i=D.findIndex(d=>d.key===pick.key&&d.times.some(t=>tl(t)===pick.t));if(i<0)pick=null;else sel=pick.i=i}show()}
@@ -169,7 +169,7 @@ $('tf').onsubmit=async e=>{e.preventDefault();if(busy)return;const had=pick;days
     moving=done.token}
   document.activeElement.blur();
   on=false;desk.classList.remove('in');setTimeout(()=>desk.hidden=true,still?0:700);
-  Morning.come({name:$('nm').value.trim(),day:`${x.day}, ${x.n} ${x.m}`,time:pick.t,zone:'India time'+(local()?`\n${local()}`:''),near:x.near,kundli:kc,live:done,email:$('em').value.trim(),at:moment(),question:said})};
+  Morning.come(kept={name:$('nm').value.trim(),day:`${x.day}, ${x.n} ${x.m}`,time:pick.t,zone:'India time'+(local()?`\n${local()}`:''),near:x.near,kundli:kc,live:done,email:$('em').value.trim(),at:moment(),question:said})};
 /* keep what was typed if the page updates */
 const ids=['bd','bm','by','bh','bn','bp','bc','nm','em'];window.DeskState={save:()=>Object.fromEntries(ids.map(i=>[i,$(i).value])),load:s=>{if(s)ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]})}};
 }

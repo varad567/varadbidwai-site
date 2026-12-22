@@ -13,7 +13,8 @@ module.exports = route(['POST'], async (req, res, body) => {
   const info = { name: nice(b.name), starts_at: b.starts_at, ends_at: b.ends_at, question: b.question, host, ...(host ? { chart: b.chart } : {}) };
   if (now < start - (host ? 30 : 10) * 60e3) return res.status(200).json({ ...info, early: true });
   if (now > end + 60 * 60e3) return res.status(200).json({ ...info, over: true });
-  const name = 'call-' + b.id, exp = Math.floor(end / 1000) + 3600; // an hour spare: nobody is cut off mid-sentence
+  const name = `call-${b.id}-${Math.floor(start / 60e3)}`, // a moved call gets a fresh room, so an old closing time can't end it
+     exp = Math.floor(end / 1000) + 3600; // an hour spare: nobody is cut off mid-sentence
   let room;
   try { room = await daily('/rooms', { name, privacy: 'private', properties: { exp, max_participants: 2, enable_chat: false, enable_screenshare: false, enable_knocking: false, enable_prejoin_ui: true, start_video_off: false, eject_at_room_exp: true } }); }
   catch (e) { if (e.status === 400 && /exists/i.test(e.info)) room = await daily('/rooms/' + name); else throw e; }

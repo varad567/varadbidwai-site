@@ -61,7 +61,8 @@ const send = (to, l, idem, at) => resend('/emails', { from: env('MAIL_FROM'), to
 // sends whatever is waiting for one booking (or for everyone); reminders are handed over now and held by Resend until their hour
 async function post(bookingId) {
   let ok = true;
-  for (const m of await rpc('take_emails', { p_booking: bookingId || null })) {
+  // the morning run stops at 8, to stay inside the free plan's 50 outside calls; the rest go in the next run
+  for (const m of (await rpc('take_emails', { p_booking: bookingId || null })).slice(0, bookingId ? 9 : 8)) {
     try {
       const later = m.kind === 'reminder' && Date.parse(m.due_at) > Date.now() + 60e3;
       const r = await send(m.booking.email, letters[m.kind](m.booking), `${m.id}`, later ? new Date(m.due_at).toISOString() : null);

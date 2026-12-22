@@ -1,4 +1,4 @@
-const { rpc, route, visitor } = require('../lib/core');
+const { rpc, route, visitor, text } = require('../lib/core');
 const { post, tellVarad } = require('../lib/mail');
 const Kundli = require('../../public/kundli.js'), PLACES = require('../../public/places.js');
 const TERMS = '2026-12-23'; // the date at the foot of /terms; change both together
@@ -9,7 +9,7 @@ const placements = k => Object.fromEntries(k.houses.flatMap((h, i) => h.in.map(p
 
 module.exports = route(['POST'], async (req, res, b) => {
   const bad = f => res.status(400).json({ error: 'check', field: f });
-  const name = String(b.name || '').trim(), email = String(b.email || '').trim().toLowerCase(), question = String(b.question || '').trim().slice(0, 200);
+  const name = text(b.name), email = text(b.email).toLowerCase(), question = text(b.question).slice(0, 200).toWellFormed();
   if (b.website) return res.status(200).json({ ok: true }); // a box people can't see; only robots fill it
   if (!name || name.length > 80 || /https?:|www\./i.test(name)) return bad('name');
   if (email.length > 200 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) return bad('email');

@@ -16,7 +16,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const token = v => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : null);
 const sign = (what, id) => crypto.createHmac('sha256', env('CRON_SECRET')).update(what + ':' + id).digest('hex').slice(0, 40);
 const same = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
-const visitor = req => crypto.createHmac('sha256', env('CRON_SECRET')).update(String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown')).digest('hex').slice(0, 32);
+// typed text: strings only, no control characters or broken emoji, which the database refuses
+const text = v => (typeof v === 'string' ? v : '').toWellFormed().replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim();
+// one home or phone holds a whole block of the newer long addresses, so count the block (its first four groups)
+const block = ip => { if (!ip.includes(':')) return ip; const [a, b] = ip.split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : []; return [...l, ...Array(ip.includes('::') ? Math.max(0, 8 - l.length - r.length) : 0).fill('0'), ...r].slice(0, 4).map(g => parseInt(g, 16).toString(16)).join(':'); };
+const visitor = req => crypto.createHmac('sha256', env('CRON_SECRET')).update(block(String(req.headers['x-real-ip'] || 'unknown'))).digest('hex').slice(0, 32);
 
 // wraps a function: right method, same site only, small bodies, no stack traces to the public
 const route = (methods, fn) => async (req, res) => {
@@ -24,8 +28,7 @@ const route = (methods, fn) => async (req, res) => {
   if (!methods.includes(req.method)) { res.setHeader('allow', methods.join(', ')); return res.status(405).json({ error: 'method' }); }
   try {
     if (req.method === 'POST' && req.headers.origin && !req.oneClick) {
-      const host = new URL(req.headers.origin).host;
-      if (host !== req.headers.host) return res.status(403).json({ error: 'origin' });
+      if (!URL.canParse(req.headers.origin) || new URL(req.headers.origin).host !== req.headers.host) return res.status(403).json({ error: 'origin' });
     }
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     return await fn(req, res, body);
@@ -34,4 +37,4 @@ const route = (methods, fn) => async (req, res) => {
     return res.status(503).json({ error: 'down' });
   }
 };
-module.exports = { env, SITE, rpc, token, sign, same, visitor, route };
+module.exports = { env, SITE, rpc, token, sign, same, visitor, text, block, route };
