@@ -18,7 +18,9 @@ const Kundli=(()=>{
     sid.As=n360(Math.atan2(Math.cos(ram),-(Math.sin(ram)*Math.cos(eps)+Math.tan(lat*R)*Math.sin(eps)))/R-ay);
     const sign=x=>Math.floor(x/30),up=sign(sid.As),houses=[...Array(12)].map((_,i)=>({sign:(up+i)%12+1,in:[]}));
     for(const k of Object.keys(NAMES))houses[(sign(sid[k])-up+12)%12].in.push(k);
-    return{sid,houses,edge:Object.keys(NAMES).filter(k=>{const r=sid[k]%30;return k==='As'?(r<.5||r>29.5):(r<.05||r>29.95)})};
-  }};
+    return{sid,houses};
+  },
+  // the rising sign a few minutes either side; if it differs, the birth time or town needs a second look
+  shaky(y,m,d,h,min,lat,lng,by){const up=k=>this.cast(y,m,d,h,min+k,lat,lng).houses[0].sign;return up(-by)!==up(0)||up(by)!==up(0)}};
 })();
 if(typeof module!=='undefined')module.exports=Kundli;

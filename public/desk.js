@@ -55,15 +55,17 @@ const begin=()=>{if(!live)return;if(still)paint(0);else{cancelAnimationFrame(raf
 function paint(now){const t=still?9:(now-up)/1000,k=cl(t/3.4);gl.uniform4f(u.view,view.x,view.y,view.w,view.h);gl.uniform1f(u.pen,still?1.1:.05+k*k*(3-2*k)*.5+k*.6);gl.uniform1f(u.t,still?0:t);gl.uniform1f(u.beat,still?0:Math.floor(t*6)%7);
   gl.uniform1f(u.glow,still?.85:.76+.14*Math.sin(t*1.7)*Math.sin(t*.9+1)+.10*Math.sin(t*9.1)*Math.sin(t*3.7));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 function loop(n){if(!on||!live)return;if(n-last>30){last=n;paint(n)}raf=requestAnimationFrame(loop)}
-addEventListener('resize',()=>{if(on){const f=document.activeElement;if(f&&/INPUT|SELECT/.test(f.tagName)&&innerWidth===W)return;lay();if(drawn)chart(true)}});
+addEventListener('resize',()=>{if(on){const f=document.activeElement;if(f&&/INPUT|SELECT/.test(f.tagName)&&innerWidth===W)return;lay();if(desk.dataset.step==='2')finish();else if(drawn)chart(true)}});
 
 /* ---- coming in, going back ---- */
+const tuck=()=>{const low=desk.dataset.step==='3'&&innerWidth<900&&innerHeight>=520;($(low?'under':'leaf')).append($('plain'),$('letters'),$('edge'))};
+addEventListener('resize',()=>tuck());
 window.Desk={warm:room,again(){fetchTimes().then(()=>{pick=null;days()});for(const e of document.querySelectorAll('.once'))e.hidden=!!moving;days();on=true;desk.hidden=false;lay();step('3');up=performance.now()-9000;begin();requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));$('th3').focus({preventScroll:true})},async open(question,back){
-  await Promise.race([room(),new Promise(r=>setTimeout(r,2500))]);on=true;desk.hidden=false;lay();$('mine').textContent=question||'';$('mine').hidden=!question;$('mine2').textContent=question||'';$('mine2').hidden=!question;$('home').onclick=()=>{on=false;desk.classList.remove('in');desk.hidden=true;back()};
-  up=performance.now();begin()
-  requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));setTimeout(()=>$('dh').focus({preventScroll:true}),still?0:900);said=question;days();fetchTimes().then(ok=>{days();if(!ok)$('we').textContent='The call times aren’t loading. Check your connection and open this page again.'});
+  await Promise.race([room(),new Promise(r=>setTimeout(r,2500))]);on=true;desk.hidden=false;lay();$('mine').textContent=question||'';$('mine').hidden=!question;$('mine2').textContent=question||'';$('mine2').hidden=!question;$('home').onclick=()=>{on=false;run++;desk.classList.remove('in');desk.hidden=true;back()};
+  if(desk.dataset.step==='2')finish();up=performance.now();begin()
+  requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));setTimeout(()=>on&&$(desk.dataset.step==='3'?'th3':'dh').focus({preventScroll:true}),still?0:900);said=question;days();fetchTimes().then(ok=>{days();if(!ok)$('we').textContent='The call times aren’t loading. Check your connection and open this page again.'});
 }};
-const step=n=>{desk.dataset.step=n;for(const e of desk.querySelectorAll('[data-on]'))e.hidden=!e.dataset.on.includes(n)};step('1');
+const step=n=>{desk.dataset.step=n;tuck();for(const e of desk.querySelectorAll('[data-on]'))e.hidden=!e.dataset.on.includes(n)};step('1');
 
 /* ---- birth details ---- */
 const int=id=>{const v=$(id).value.trim();return/^\d+$/.test(v)?+v:NaN};
@@ -71,16 +73,17 @@ function birth(){
   const bad=(id,m)=>({id,m}),d=int('bd'),m=+$('bm').value,y=int('by'),h=int('bh'),n=int('bn'),yr=ist().getUTCFullYear(),cs=town($('bc').value),c=cs[0];
   if(!(d>=1&&d<=31))return bad('bd','What day were you born? A number from 1 to 31.');if(!m)return bad('bm','Choose the month.');if(!(y>=1946&&y<=yr))return bad('by',`Add the full year, from 1946 to ${yr}.`);
   if(d>new Date(Date.UTC(y,m,0)).getUTCDate())return bad('bd',`${MON[m-1]} ${y} doesn’t have a ${d}th.`.replace(/(3)1th/,'$11st'));
-  if(!(h>=1&&h<=12))return bad('bh','Add the hour, from 1 to 12.');if(!(n>=0&&n<=59))return bad('bn','Add the minutes, from 0 to 59.');if(!$('bp').value)return bad('bp','Was that am or pm?');if(!c)return bad('bc','Choose your birthplace from the list. If it’s missing, pick the nearest bigger town in India.');if(cs.length>1)return{id:'bc',m:`There’s more than one ${c.p[0]}. Which state?`,pick:cs};
+  if(!(h>=1&&h<=12))return bad('bh','Add the hour, from 1 to 12.');if(!(n>=0&&n<=59))return bad('bn','Add the minutes, from 0 to 59.');if(!$('bp').value)return bad('bp','Was that am or pm?');if(!c)return bad('bc','Choose your birthplace from the list. If it’s missing, pick the nearest town. Your chart will say if that could change anything.');if(cs.length>1)return{id:'bc',m:`There’s more than one ${c.p[0]}. Which state?`,pick:cs};
   if(Date.UTC(y,m-1,d)>Date.now()+5.5*36e5)return bad('by','That day hasn’t come yet.');
   const H=h%12+($('bp').value==='pm'?12:0);if(Date.UTC(y,m-1,d,H,n)-5.5*36e5>Date.now())return bad('by','That moment hasn’t come yet.');
   {const a=ist();if(Date.UTC(y+18,m-1,d)>Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate()))return bad('by','Calls are for people aged 18 and over.')}
-  return{ok:1,send:{birth_date:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,birth_time:`${String(H).padStart(2,'0')}:${String(n).padStart(2,'0')}`,birth_place:c.full},seed:[d,m,y,h,n,c.k].join(),k:Kundli.cast(y,m,d,H,n,c.p[2],c.p[3]),date:`${d} ${MON[m-1]} ${y}`,time:`${h}.${String(n).padStart(2,'0')} ${$('bp').value}`,c:c.full};
+  return{ok:1,send:{birth_date:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,birth_time:`${String(H).padStart(2,'0')}:${String(n).padStart(2,'0')}`,birth_place:c.full},seed:[d,m,y,h,n,c.k].join(),k:Kundli.cast(y,m,d,H,n,c.p[2],c.p[3]),near2:Kundli.shaky(y,m,d,H,n,c.p[2],c.p[3],2),near5:Kundli.shaky(y,m,d,H,n,c.p[2],c.p[3],5),date:`${d} ${MON[m-1]} ${y}`,time:`${h}.${String(n).padStart(2,'0')} ${$('bp').value}`,c:c.full};
 }
 const tell=(box,r)=>{$(box).textContent=r.m;if(box==='be')$('which').replaceChildren(...(r.pick||[]).map(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.p[1];b.onclick=()=>{$('bc').value=x.full;$('bc').removeAttribute('aria-invalid');$('which').replaceChildren();$('bf').requestSubmit()};return b}));const e=$(r.id);if(!e)return;e.setAttribute('aria-invalid','true');e.focus();e.addEventListener('input',()=>{e.removeAttribute('aria-invalid');$(box).textContent='';if(box==='be')$('which').replaceChildren()},{once:true})};
 let born=null,drawn=false;
 $('bf').onsubmit=async e=>{e.preventDefault();const b=birth();if(!b.ok)return tell('be',b);$('be').textContent='';$('which').replaceChildren();born=b;document.activeElement.blur();
-  $('sig').textContent=`${b.date}, ${b.time}`;$('sig2').textContent=b.c;step('2');desk.scrollTo({top:0,behavior:still?'auto':'smooth'});await chart(still);step('3');$('th3').focus({preventScroll:true})};
+  $('sig').textContent=`${b.date}, ${b.time}`;$('sig2').textContent=b.c;step('2');desk.scrollTo({top:0,behavior:still?'auto':'smooth'});if(await chart(still))finish(true)};
+const finish=focus=>{if(!drawn||!$('leaf').classList.contains('signed'))chart(true);step('3');if(focus)$('th3').focus({preventScroll:true})};
 $('redo').onclick=()=>{drawn=false;run++;ctx.clearRect(0,0,kc.width,kc.height);$('nib').style.opacity=0;$('leaf').classList.remove('signed');step('1');$('bd').focus()};
 
 /* ---- the kundli, drawn with a dip pen ---- */
@@ -108,30 +111,31 @@ function put(w,part){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle'
   ctx.fillText(w.t,w.x,w.y);if(!w.num){ctx.lineWidth=w.z*.035;ctx.strokeStyle='#1c2136';ctx.strokeText(w.t,w.x,w.y)}ctx.restore()}
 function tellChart(){const k=born.k;kc.setAttribute('aria-label',`Your kundli. Rising sign ${SIGNS[k.houses[0].sign-1]}. `+k.houses.map((h,i)=>{const w=h.in.filter(x=>x!=='As');return w.length?`House ${i+1}, ${SIGNS[h.sign-1]}: ${w.map(x=>Kundli.NAMES[x]).join(', ')}.`:''}).filter(Boolean).join(' '));
   const at=p=>SIGNS[k.houses.find(h=>h.in.includes(p)).sign-1];$('plain').textContent=`${at('As')} was rising in the east at that minute, and the Moon was in ${at('Mo')}. The rest of the letters show where everything else stood.`;
-  $('edge').textContent=k.edge.includes('As')?'Your rising sign changes within about two minutes of this time, so it’s worth double-checking your birth record.':''}
+  $('edge').textContent=born.near2?'Your rising sign changes within two minutes of this time, so check it against your birth record before the call.':born.near5?'Your rising sign changes within five minutes of this time. If you picked a nearby town instead of your own, tell Varad on the call.':''}
 function chart(now){
   const id=++run,S=kc.clientWidth,d=Math.min(devicePixelRatio||1,2.5),nib=$('nib');kc.width=kc.height=S*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,S,S);ctx.lineCap='round';ctx.strokeStyle=ctx.fillStyle='#1c2136';skip=false;drawn=true;
   const K=strokes(S,born.seed),T=words(S);tellChart();const end=()=>{for(const P of K){dab(P,1,P.length-1);blot(P[0],1.35);blot(P.at(-1),1.25)}T.forEach(w=>put(w,1));$('leaf').classList.add('signed');nib.style.transition='transform .7s ease,opacity .4s';nib.style.opacity=1;nib.style.transform=`translate(${S*1.04}px,${S*.42}px) rotate(38deg)`};
-  if(now){end();return Promise.resolve()}
+  if(now){end();return Promise.resolve(true)}
   const at=(x,y,lift)=>nib.style.transform=`translate(${x}px,${y-lift}px) rotate(${(x/S-.5)*7}deg)`;
   nib.style.transition='opacity .3s';nib.style.opacity=1;$('leaf').classList.remove('signed');
-  return new Promise(res=>{let i=0,done=0,t0=performance.now()+350,from=[S*1.05,S*.2];
-    const go=t=>{if(id!==run)return res();if(skip){ctx.clearRect(0,0,S,S);end();return res()}
-      const P=K[i],L=Math.hypot(P[0][0]-P.at(-1)[0],P[0][1]-P.at(-1)[1])/S,hop=i%4===0||i===4||i===5?170:70,dur=(i>9?150:205)+L*(i>9?120:290),e=t-t0;
+  return new Promise(res=>{let i=0,done=0,t0=performance.now()+200,from=[S*1.05,S*.2];
+    const go=t=>{if(id!==run)return res(false);if(skip){ctx.clearRect(0,0,S,S);end();return res(true)}
+      const P=K[i],L=Math.hypot(P[0][0]-P.at(-1)[0],P[0][1]-P.at(-1)[1])/S,hop=i%4===0||i===5?90:35,dur=(i>9?60:85)+L*(i>9?70:150),e=t-t0;
       if(e<hop){const k=cl(e/hop),s=k*k*(3-2*k);at(mix(from[0],P[0][0],s),mix(from[1],P[0][1],s),Math.sin(Math.PI*k)*S*.03)}
       else{const k=cl((e-hop)/dur),s=k<.5?2*k*k:1-Math.pow(2-2*k,2)/2,n=Math.round(s*(P.length-1));if(!done)blot(P[0],1.35);dab(P,done,n);done=n;at(P[n][0],P[n][1],0);
         if(k===1){blot(P.at(-1),1.25);from=P.at(-1);done=0;i++;t0=t;if(i===K.length)return requestAnimationFrame(write)}}
       requestAnimationFrame(go)};requestAnimationFrame(go);
     // then the names go in, house by house
-    let j=0,s0=0,full=null;const write=t=>{if(id!==run)return res();if(skip){ctx.clearRect(0,0,S,S);end();return res()}
+    let j=0,s0=0,full=null;const write=t=>{if(id!==run)return res(false);if(skip){ctx.clearRect(0,0,S,S);end();return res(true)}
       if(!s0){s0=t;full=document.createElement('canvas');full.width=kc.width;full.height=kc.height;full.getContext('2d').drawImage(kc,0,0)}
-      const w=T[j],hop=w.num?16:95,dur=w.num?34:150,e=t-s0;
+      const w=T[j],hop=w.num?12:55,dur=w.num?22:95,e=t-s0;
       if(e<hop){const k=e/hop;at(mix(from[0],w.x-w.z*.5,k),mix(from[1],w.y+w.z*.2,k),w.num?0:Math.sin(Math.PI*k)*S*.022)}
       else{const k=cl((e-hop)/dur);if(!w.num){const x=(w.x-w.z)*1,y=w.y-w.z;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(x*d|0,y*d|0,w.z*2*d+1|0,w.z*2*d+1|0);ctx.drawImage(full,x*d|0,y*d|0,w.z*2*d+1|0,w.z*2*d+1|0,x*d|0,y*d|0,w.z*2*d+1|0,w.z*2*d+1|0);ctx.restore()}
         if(!w.num||k===1)put(w,k);at(w.x+(k-.5)*w.z*1.1,w.y+w.z*(.22+.14*Math.sin(k*19)),0);
-        if(k===1){const g=full.getContext('2d');g.clearRect(0,0,full.width,full.height);g.drawImage(kc,0,0);from=[w.x+w.z*.55,w.y+w.z*.2];s0=t;j++;if(j===T.length){$('leaf').classList.add('signed');nib.style.transition='transform .9s ease';nib.style.transform=`translate(${S*1.04}px,${S*.42}px) rotate(38deg)`;return setTimeout(res,500)}}}
+        if(k===1){const g=full.getContext('2d');g.clearRect(0,0,full.width,full.height);g.drawImage(kc,0,0);from=[w.x+w.z*.55,w.y+w.z*.2];s0=t;j++;if(j===T.length){$('leaf').classList.add('signed');nib.style.transition='transform .9s ease';nib.style.transform=`translate(${S*1.04}px,${S*.42}px) rotate(38deg)`;return setTimeout(()=>res(id===run),350)}}}
       requestAnimationFrame(write)}});
 }
+$('skip').onclick=()=>{skip=true};
 $('leaf').addEventListener('click',()=>{if(desk.dataset.step==='2')skip=true});
 
 /* ---- a time: three a day, a week ahead ---- */
