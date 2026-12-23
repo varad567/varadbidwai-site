@@ -1,6 +1,6 @@
 // a booking starts as a hold; it becomes real when they tap the link in their email (see manage.js)
 const crypto = require('crypto');
-const { rpc, route, visitor, wide, text, EMAIL } = require('../lib/core');
+const { rpc, route, visitor, wide, text, EMAIL, person } = require('../lib/core');
 const { letters, send } = require('../lib/mail');
 const Kundli = require('../../public/kundli.js'), PLACES = require('../../public/places.js');
 const TERMS = '2026-12-23'; // the date at the foot of /terms; change both together
@@ -26,6 +26,7 @@ module.exports = route(['POST'], async (req, res, b) => {
   if (!t) return bad('birth_time');
   if (!place) return bad('birth_place');
   if (!Number.isFinite(at)) return bad('starts_at');
+  if (!(await person(req, b.robot))) return res.status(403).json({ error: 'robot' });
   if (!(await rpc('allow_try', { p_who: visitor(req), p_what: 'book', p_max: 6, p_hours: 24 })) || (wide(req) && !(await rpc('allow_try', { p_who: wide(req), p_what: 'book', p_max: 40, p_hours: 24 })))
     || !(await rpc('allow_try', { p_who: crypto.createHash('sha256').update(email).digest('hex').slice(0, 32), p_what: 'confirm', p_max: 4, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
   const chart = placements(Kundli.cast(+d[1], +d[2], +d[3], +t[1], +t[2], place[2], place[3]));

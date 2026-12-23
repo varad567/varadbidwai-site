@@ -65,7 +65,7 @@ window.Desk={warm:room,again(){fetchTimes().then(()=>{pick=null;days()});for(con
   if(desk.dataset.step==='2')finish();up=performance.now();begin()
   requestAnimationFrame(()=>requestAnimationFrame(()=>desk.classList.add('in')));setTimeout(()=>on&&$(desk.dataset.step==='3'?'th3':'dh').focus({preventScroll:true}),still?0:900);said=question;days();fetchTimes().then(ok=>{days();if(!ok)$('we').textContent='The call times aren’t loading. Check your connection and open this page again.'});
 }};
-const step=n=>{desk.dataset.step=n;tuck();for(const e of desk.querySelectorAll('[data-on]'))e.hidden=!e.dataset.on.includes(n)};step('1');
+const step=n=>{desk.dataset.step=n;if(n==='3')botUp();tuck();for(const e of desk.querySelectorAll('[data-on]'))e.hidden=!e.dataset.on.includes(n)};step('1');
 
 /* ---- birth details ---- */
 const int=id=>{const v=$(id).value.trim();return/^\d+$/.test(v)?+v:NaN};
@@ -157,15 +157,17 @@ function show(focus){
 $('ds').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;if(pick&&pick.i!==sel)pick=null;show(`#ds [data-i="${sel}"]`)};
 $('ts').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick={i:sel,key:D[sel].key,t:b.dataset.t};$('we').textContent='';show(`#ts [data-t="${pick.t}"]`)};
 let busy=false;
-const WRONG={taken:'Someone has just taken that time. Pick another one.',used:'You’ve already booked your free call. The link in your email lets you move it.',slow:'That’s a lot of bookings from one place today. Try again tomorrow.',closed:'That call can’t be changed any more.',terms:'Please read the terms and tick the first box.',privacy:'Please read the notice and tick the second box.',young:'Calls are for people aged 18 and over.',birth:'That birth time hasn’t come yet. Check your birth details.'};
+/* Cloudflare's person check: usually silent, sometimes a box to tick */
+let bot=null,botId=null;const botKey=$('robot').dataset.key,botUp=()=>{if(!botKey||bot)return;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=()=>{botId=turnstile.render('#robot',{sitekey:botKey,action:'book',theme:'light',appearance:'interaction-only',size:'flexible'})};bot=s;document.head.append(s)};
+const WRONG={robot:'We couldn’t check that you’re a person. Wait a moment, then press the button again.',taken:'Someone has just taken that time. Pick another one.',used:'You’ve already booked your free call. The link in your email lets you move it.',slow:'That’s a lot of bookings from one place today. Try again tomorrow.',closed:'That call can’t be changed any more.',terms:'Please read the terms and tick the first box.',privacy:'Please read the notice and tick the second box.',young:'Calls are for people aged 18 and over.',birth:'That birth time hasn’t come yet. Check your birth details.'};
 $('tf').onsubmit=async e=>{e.preventDefault();if(busy)return;const had=pick;days();if(had&&!pick){$('we').textContent='That time has just gone. Pick another one.';$('ts').querySelector('button')?.focus();return}if(!pick){$('we').textContent='Pick one of the times first.';$('ts').querySelector('button')?.focus();return}
   if(!$('nm').value.trim())return tell('we',{id:'nm',m:'What should Varad call you?'});if(!/^\S+@\S+\.\S{2,}$/.test($('em').value.trim()))return tell('we',{id:'em',m:'Add an email the call link can reach.'});
   if(LIVE&&!moving&&!$('ok0').checked)return tell('we',{id:'ok0',m:'Please read the terms and tick the first box.'});
   if(LIVE&&!moving&&!$('okp').checked)return tell('we',{id:'okp',m:'Varad needs your yes to use these details. Please tick the second box.'});
   $('we').textContent='';const x=D[pick.i];let done=null;
   if(LIVE){busy=true;const go=$('tf').querySelector('.btn'),was=go.textContent;go.textContent='Keeping it…';go.setAttribute('aria-disabled','true');
-    try{const r=await fetch(moving?'/api/manage':'/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(moving?{t:moving,do:'move',starts_at:moment().toISOString()}:{name:$('nm').value.trim(),email:$('em').value.trim(),question:said||'',starts_at:moment().toISOString(),...born.send,offers:$('ok1').checked,letters:$('ok2').checked,terms:'2026-12-23',privacy:'2026-12-23',website:$('hp').value})});done=await r.json()}catch{done={error:'down'}}
-    busy=false;go.textContent=was;go.removeAttribute('aria-disabled');
+    try{const r=await fetch(moving?'/api/manage':'/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(moving?{t:moving,do:'move',starts_at:moment().toISOString()}:{name:$('nm').value.trim(),email:$('em').value.trim(),question:said||'',starts_at:moment().toISOString(),...born.send,offers:$('ok1').checked,letters:$('ok2').checked,terms:'2026-12-23',privacy:'2026-12-23',website:$('hp').value,robot:botId!=null?turnstile.getResponse(botId)||'':''})});done=await r.json()}catch{done={error:'down'}}
+    busy=false;if(botId!=null)turnstile.reset(botId);go.textContent=was;go.removeAttribute('aria-disabled');
     if(!done.ok){$('we').textContent=WRONG[done.error]||(done.error==='check'?'Something in the form doesn’t look right. Check your name and email.':'We couldn’t save that. Your details are still here, so try again in a minute.');if(done.error==='taken'){pick=null;await fetchTimes();days()}return}
     if(!done.mailed){$('we').textContent='The email didn’t go out. Check the address and press the button again.';return}moving=done.token||null}
   document.activeElement.blur();

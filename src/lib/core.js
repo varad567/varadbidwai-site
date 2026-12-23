@@ -22,6 +22,17 @@ const text = v => (typeof v === 'string' ? v : '').toWellFormed().replace(/[\u00
 const block = ip => { if (!ip.includes(':')) return ip; const [a, b] = ip.split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : []; return [...l, ...Array(ip.includes('::') ? Math.max(0, 8 - l.length - r.length) : 0).fill('0'), ...r].slice(0, 4).map(g => parseInt(g, 16).toString(16)).join(':'); };
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/; // letters and marks a real address uses; nothing that could smuggle in a second one
 const wide = req => { const ip = String(req.headers['x-real-ip'] || ''); return ip.includes(':') ? 'wide:' + crypto.createHmac('sha256', env('CRON_SECRET')).update(block(ip).split(':').slice(0, 3).join(':')).digest('hex').slice(0, 32) : null; };
+// Cloudflare's check that a person, not a script, pressed the button. Off until its key is saved.
+// A clear "no" stops the booking; if the check itself is down, the other limits still hold, so real people aren't shut out.
+async function person(req, token) {
+  const secret = env('TURNSTILE_SECRET'); if (!secret) return true;
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret, response: token, remoteip: req.headers['x-real-ip'] || undefined }), signal: AbortSignal.timeout(5000) });
+    const j = await r.json(); if (!j.success && (j['error-codes'] || []).some(e => /secret|internal/.test(e))) { console.error('robot check', j['error-codes'].join()); return true; }
+    return j.success === true && j.action === 'book';
+  } catch (e) { console.error('robot check', e.message); return true; }
+}
 const visitor = req => crypto.createHmac('sha256', env('CRON_SECRET')).update(block(String(req.headers['x-real-ip'] || 'unknown'))).digest('hex').slice(0, 32);
 
 // wraps a function: right method, same site only, small bodies, no stack traces to the public
@@ -39,4 +50,4 @@ const route = (methods, fn) => async (req, res) => {
     return res.status(503).json({ error: 'down' });
   }
 };
-module.exports = { env, SITE, rpc, token, sign, same, visitor, text, block, wide, EMAIL, route };
+module.exports = { env, SITE, rpc, token, sign, same, visitor, text, block, wide, EMAIL, person, route };
