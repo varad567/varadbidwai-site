@@ -51,11 +51,13 @@ module.exports = route(['POST'], async (req, res, b) => {
   if (b.do === 'enter') {
     if (!/^[0-9a-f]{64}$/.test(b.key) || !(await rpc('admin_link_use', { p_hash: hash(b.key) }))) return res.status(401).json({ error: 'link' });
     const v = `${Date.now() + DAYS * 864e5}.${crypto.randomBytes(16).toString('hex')}`;
-    res.setHeader('set-cookie', cookie(`${v}.${sign('session', v)}`, DAYS * 86400)); return res.status(200).json({ ok: true });
+    res.setHeader('set-cookie', cookie(`${v}.${sign('session', v)}`, DAYS * 86400)); await rpc('log_access', { p_who: 'varad', p_what: 'signed in' }); return res.status(200).json({ ok: true });
   }
   if (b.do === 'leave') { res.setHeader('set-cookie', cookie('', 0)); return res.status(200).json({ ok: true }); }
   if (!signedIn(req)) return res.status(401).json({ error: 'signin' });
   if (typeof b.do !== 'string' || !Object.hasOwn(act, b.do)) return res.status(400).json({ error: 'check' });
+  // a year's record of every time client details are opened or changed
+  await rpc('log_access', { p_who: 'varad', p_what: b.do, p_person: ['person', 'person_save', 'forget'].includes(b.do) ? token(b.id) : null });
   const r = await act[b.do](b);
   if (r === null) return res.status(404).json({ error: 'unknown' });
   if (r === false) return res.status(409).json({ error: 'check' });

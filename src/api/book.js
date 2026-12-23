@@ -2,6 +2,7 @@ const { rpc, route, visitor, text } = require('../lib/core');
 const { post, tellVarad } = require('../lib/mail');
 const Kundli = require('../../public/kundli.js'), PLACES = require('../../public/places.js');
 const TERMS = '2026-12-23'; // the date at the foot of /terms; change both together
+const PRIVACY = '2026-12-23'; // the date at the foot of /privacy, in all three languages
 const AT = new Map(PLACES.map(p => [`${p[0]}, ${p[1]}`, p]));
 
 // {"As":{"s":12,"h":1}, ...}: sign and house, which is what newsletters are matched on
@@ -19,12 +20,13 @@ module.exports = route(['POST'], async (req, res, b) => {
   const adult = new Date(Date.now() + 198e5); adult.setUTCFullYear(adult.getUTCFullYear() - 18);
   if (real > adult) return res.status(409).json({ error: 'young' });
   if (b.terms !== TERMS) return res.status(409).json({ error: 'terms' });
+  if (b.privacy !== PRIVACY) return res.status(409).json({ error: 'privacy' });
   if (!t) return bad('birth_time');
   if (!place) return bad('birth_place');
   if (!Number.isFinite(at)) return bad('starts_at');
   if (!(await rpc('allow_try', { p_who: visitor(req), p_what: 'book', p_max: 6, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
   const chart = placements(Kundli.cast(+d[1], +d[2], +d[3], +t[1], +t[2], place[2], place[3]));
-  const r = await rpc('book_call', { p: { name, email, question, starts_at: new Date(at).toISOString(), birth_date: b.birth_date, birth_time: b.birth_time, birth_place: b.birth_place, lat: place[2], lng: place[3], chart, offers: b.offers === true, letters: b.letters === true, terms: TERMS } });
+  const r = await rpc('book_call', { p: { name, email, question, starts_at: new Date(at).toISOString(), birth_date: b.birth_date, birth_time: b.birth_time, birth_place: b.birth_place, lat: place[2], lng: place[3], chart, offers: b.offers === true, letters: b.letters === true, terms: TERMS, privacy: PRIVACY } });
   if (r.error) return res.status(409).json({ error: r.error });
   // the booking is safe now; a mail problem must never look like a failed booking
   let mailed = false;

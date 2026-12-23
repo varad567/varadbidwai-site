@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One Night, One Question</title>
 <meta name="claude:search" content="A design for the website for an astrology consultation practice, drawn as a night-time ink engraving. The view pulls back from a lit window where someone sits awake as the rest of the town goes dark. Visitors type the question keeping them up, a second window lights across town, a pen draws their calculated kundli at a lamplit desk, they choose a call time, and the sun rises behind a temple.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica&family=Mukta:wght@400;600&family=Nothing+You+Could+Do&display=swap">
+<link rel="stylesheet" href="/fonts.css">
 <style>
 :root{color-scheme:dark;--night:#0b1324;--moon:#dfe5e6;--lamp:#ffbe62}
 *{box-sizing:border-box;margin:0}
@@ -85,13 +83,14 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 @media(max-width:900px) and (orientation:portrait){#morn .after{position:fixed;width:auto;left:0;right:0;bottom:0;padding:44px 24px 14px;background:linear-gradient(transparent,rgba(17,14,34,.9) 52px)}#morn .after .act{margin:0}#morn .after .fine{font-size:13.5px!important;margin:0!important;max-width:none}}
 @media(max-height:520px) and (min-width:560px){#morn .h{font-size:27px;text-shadow:0 0 10px #0d2633,0 0 3px #0d2633}}
 @media(prefers-reduced-motion:reduce){.seal,#birds,#morn>*{animation:none!important}.words,.name,.link{transition:none!important}#desk,.paper,.signed .sig,.ghost{transition:none!important}}
+@media(max-width:900px){.legal .more{display:none}}
 </style>
 </head>
 <body>
 <main class="scene" id="scene">
 <canvas id="cv" role="img" aria-label="Ink engraving of an old balcony house at night. Every window is dark except one, where a person sits awake with their knees drawn up."></canvas>
 <header><a class="name" href="#scene">Varad Bidwai</a></header>
-<nav class="legal" aria-label="Small print"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></nav>
+<nav class="legal" aria-label="Small print"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/privacy">Privacy</a><a class="more" href="/contact">Contact</a><a class="more" href="/terms">Terms</a><a class="more" href="/refunds">Refunds</a></nav>
 <div class="words" id="words">
 <form id="ask">
 <h1>Astrology without the meter running.</h1>
@@ -131,7 +130,7 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 <div data-on="3" hidden><h2 id="th3" tabindex="-1">Now pick your free call.</h2><p class="sub">Fifteen minutes with Varad by video, camera on, in Hindi, Marathi or English. No card needed.</p>
 <form id="tf" novalidate><div class="pick" id="ds" role="group" aria-label="Day"></div><div class="pick" id="ts" role="group" aria-label="Time"></div><p id="when" role="status"></p>
 <div class="f2 once"><label for="nm">Your name<input id="nm" autocomplete="given-name"></label><label for="em">Email<input id="em" type="email" inputmode="email" autocomplete="email"></label></div>
-<div class="once ticks"><label><input type="checkbox" id="ok0"><span>I’m 18 or over, and I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a></span></label><label><input type="checkbox" id="ok1"><span>Tell me about Varad’s written reading after the call</span></label><label><input type="checkbox" id="ok2"><span>Send me his letters, written for my chart, and a note on my birthday</span></label></div><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="once ticks"><label><input type="checkbox" id="ok0"><span>I’m 18 or over, and I agree to the <a href="/terms" target="_blank" rel="noopener">terms</a></span></label><label><input type="checkbox" id="okp"><span>Varad may use these details for my chart and my call. The notice: <a href="/privacy" target="_blank" rel="noopener">English</a>, <a href="/privacy-hi" target="_blank" rel="noopener" lang="hi">हिन्दी</a>, <a href="/privacy-mr" target="_blank" rel="noopener" lang="mr">मराठी</a></span></label><label><input type="checkbox" id="ok1"><span>Tell me about Varad’s written reading after the call</span></label><label><input type="checkbox" id="ok2"><span>Send me his letters, written for my chart, and a note on my birthday</span></label></div><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="we" role="alert"></p><div class="act" style="margin-top:0"><button class="btn">Keep this time</button><button type="button" class="link once" id="redo" style="margin-top:20px">Fix my birth details</button></div></form><div id="under" class="signed"></div></div>
 </div>
 <div class="page leaf" id="leaf"><div class="sheet"><svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0H100V100H0ZM0 0 100 100M100 0 0 100M50 0 100 50 50 100 0 50Z"/></svg><canvas id="kc" role="img" aria-label="A North Indian kundli"></canvas>

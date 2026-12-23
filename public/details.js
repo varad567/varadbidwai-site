@@ -1,0 +1,26 @@
+const $=i=>document.getElementById(i),key=location.hash.slice(1),make=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const api=async b=>{const r=await fetch('/api/details',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json().catch(()=>({error:'down'}))};
+const WRONG={check:'That doesn’t look right. Check it and try again.',slow:'That’s a lot of tries today. Try again tomorrow, or write to hello@varadbidwai.com.',link:'This link has run out. Ask for a new one.'},fail=j=>$('e').textContent=WRONG[j.error]||'That didn’t go through. Try again in a minute.';
+const when=(d,time)=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric',...(time?{hour:'numeric',minute:'2-digit',hour12:true}:{})}).format(new Date(d));
+const btn=(t,f,c)=>{const b=make('button',t,c);b.type='button';b.onclick=async()=>{b.disabled=true;$('e').textContent='';try{await f()}catch{fail({})}finally{b.disabled=false}};$('row').append(b);return b};
+const say=(h,p)=>{$('h').textContent=h;$('p').textContent=p;$('p').hidden=!p;$('ask').hidden=true;$('all').hidden=true;$('row').replaceChildren();$('e').textContent=''};
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('f').querySelector('button');if(b.disabled)return;b.disabled=true;$('e').textContent='';try{const j=await api({do:'link',email:$('em').value});j.ok?say('Check your email.','If you’ve booked with that address, a link is on its way. It works for one hour. If nothing comes, you may have used another email.'):fail(j)}catch{fail({})}b.disabled=false};
+const PLANET={Su:'Sun',Mo:'Moon',Ma:'Mars',Me:'Mercury',Ju:'Jupiter',Ve:'Venus',Sa:'Saturn',Ra:'Rahu',Ke:'Ketu',As:'Rising'},SIGN=['','Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],KIND={details:'Using your details for your chart and call',offers:'Word of the written reading',letters:'Letters and a birthday note'},STATE={confirmed:'booked',cancelled:'cancelled',done:'done',missed:'missed',no_show:'missed'};
+function list(d){
+  const rows=[['Name',d.name],['Email',d.email],['With us since',when(d.since)],['Work',d.job],['Relationship',d.relationship],['Siblings',d.siblings],['Letters and birthday note',d.letters?'Yes':'No'],['Word of the written reading',d.offers?'Yes':'No']];
+  for(const c of d.calls)rows.push([`Call, ${when(c.when,1)}`,[STATE[c.status]||c.status,c.question&&`You asked: ${c.question}`,c.birth_date&&`Born ${when(c.birth_date+'T12:00:00+05:30')}, ${String(c.birth_time).slice(0,5)}, ${c.birth_place}`,c.chart&&'Kundli: '+Object.entries(c.chart).filter(([k,v])=>PLANET[k]&&v&&v.s).map(([k,v])=>`${PLANET[k]} in ${SIGN[v.s]}`).join(', ')].filter(Boolean).join('\n')]);
+  for(const y of d.payments)rows.push([`Payment, ${when(y.when)}`,`₹${y.rupees}, ${y.status}`]);
+  for(const a of d.agreed)rows.push([`${a.yes?'You said yes':'You said no'}, ${when(a.when)}`,KIND[a.what]+(a.version?`. Notice of ${when(a.version+'T12:00:00+05:30')}`:'')]);
+  if(d.has_notes)rows.push(['Private notes','Varad has written some about your call. Write to hello@varadbidwai.com to see them.']);
+  return rows.filter(r=>r[1]!=null&&r[1]!=='');
+}
+async function see(note){
+  const j=await api({do:'see',key});if(!j.ok){if(j.error==='link'){history.replaceState(null,'','/details');$('ask').hidden=false;$('p').hidden=true;$('h').textContent='Your details'}return fail(j)}
+  const d=j.details,rows=list(d);say('Your details',note||'This is everything the site holds about you.');
+  const t=make('table');for(const[a,b]of rows){const r=make('tr'),v=make('td',b);v.style.whiteSpace='pre-line';v.style.overflowWrap='anywhere';r.append(make('th',a),v);t.append(r)}$('all').replaceChildren(t);$('all').hidden=false;
+  btn('Download a copy',()=>{const a=make('a');a.href=URL.createObjectURL(new Blob([rows.map(([k,v])=>k+': '+String(v).replace(/\n/g,'; ')).join('\n')],{type:'text/plain'}));a.download='my-details-varadbidwai.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)});
+  btn('Correct my name',()=>rename(d),'quiet');if(d.letters||d.offers)btn('Stop the letters',async()=>{const r=await api({do:'stop',key});r.ok?await see('Done. No more letters.'):fail(r)},'quiet');btn('Delete everything',()=>del(d),'quiet');
+}
+function rename(d){say('What’s your name?','');const l=make('label','Name'),i=make('input');i.type='text';i.id='nn';l.htmlFor='nn';i.maxLength=80;i.value=d.name;$('all').replaceChildren(l,i);$('all').hidden=false;i.focus();btn('Save',async()=>{const r=await api({do:'name',key,name:i.value});r.ok?await see('Saved.'):fail(r)});btn('Leave it',()=>see(),'quiet')}
+function del(d){const next=d.calls.some(c=>c.status==='confirmed'&&Date.parse(c.when)>Date.now());say('Delete everything?',(next?'Your booked call will be cancelled. ':'')+(d.payments.length?'Your payment records stay, because tax law asks for them. ':'')+'This can’t be undone.');btn('Yes, delete it all',async()=>{const r=await api({do:'delete',key});if(!r.ok)return fail(r);history.replaceState(null,'','/details');say('It’s deleted.','Your details have gone from the site. Varad will clear his mailbox within seven days.')});btn('No, keep it',()=>see(),'quiet')}
+if(/^[0-9a-f]{64}$/.test(key)){say('One moment.','');see().catch(()=>fail({}))}

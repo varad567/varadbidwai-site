@@ -13,6 +13,7 @@
 <div id="pickbox" hidden><div class="days" id="days"></div><div id="ask" hidden><label for="qu">What would you like to ask?</label><textarea id="qu" rows="2" maxlength="200"></textarea></div></div>
 <p class="err" id="e" role="alert"></p>
 <div class="row" id="row"></div>
+<p class="foot"><a href="/details">See or delete my details</a></p>
 </main>
 <script>
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),IN={timeZone:'Asia/Kolkata'},fmt=(d,o)=>new Intl.DateTimeFormat('en-IN',{...IN,...o}).format(new Date(d));

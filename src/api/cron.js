@@ -9,7 +9,7 @@ async function morning() {
     try { await send(g.email, letters.birthday(g), 'gift-' + g.gift_id); await rpc('gift_done', { p_id: g.gift_id }); gifts++; }
     catch (e) { failed++; console.error('gift', e.message); await rpc('gift_done', { p_id: g.gift_id, p_error: e.message.slice(0, 200) }).catch(() => {}); }
   }
-  return { mailed, gifts, failed, forgotten: await rpc('forget_old') };
+  return { mailed, gifts, failed, forgotten: await rpc('forget_old'), tidied: (await rpc('tidy_privacy'), true) };
 }
 module.exports = route(['GET'], async (req, res) => {
   if (!env('CRON_SECRET') || !same(req.headers.authorization || '', 'Bearer ' + env('CRON_SECRET'))) return res.status(401).json({ error: 'no' });
