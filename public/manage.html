@@ -34,7 +34,7 @@ async function booking(){
   const t=Q.get('t'),j=await api('/api/manage?t='+encodeURIComponent(t));if(j.error==='down')return down();
   if(!j.booking)return say('We can’t find that call.','Check that you opened the whole link from your email.');
   const b=j.booking;if(b.status==='cancelled')return say('This call was cancelled.','You’re welcome back any time. Your free call is still yours.'),btn('Choose a new time',()=>{location.href='/'});
-  if(Date.parse(b.ends_at)<Date.now())return say(`Thank you, ${nice(b.name)}.`,`We talked on ${day(b.starts_at)}.`);
+  if(Date.parse(b.ends_at)<Date.now())return say(`Thank you, ${nice(b.name)}.`,`We talked on ${day(b.starts_at)}.`),b.status!=='no_show'&&btn('Tell Varad how it went',()=>{location.href='/call?t='+encodeURIComponent(t)});
   say(`${day(b.starts_at)}, ${clock(b.starts_at)}`,`Your call with Varad, India time.${here(b.starts_at)}`);$('q').hidden=!b.question;$('q').textContent=b.question||'';
   if(b.status==='confirmed'&&Date.parse(b.starts_at)>Date.now()){btn('Open my call',()=>{location.href='/call?t='+encodeURIComponent(t)});btn('Move it',()=>move(t),'quiet');btn('Cancel it',()=>cancel(t),'quiet')}else btn('Open my call',()=>{location.href='/call?t='+encodeURIComponent(t)});
 }

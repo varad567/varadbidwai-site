@@ -13,6 +13,8 @@ const KIN = ['', 'single', 'in a relationship', 'engaged', 'married', 'separated
 
 const act = {
   home: async () => { const h = await rpc('admin_home'); return { ...h, calls: h.calls.map(withLink) }; },
+  feedback: async () => ({ feedback: await rpc('admin_feedback') }),
+  show: async b => { const t = token(b.id); return t ? rpc('admin_show', { p_booking: t, p_show: b.show === true }) : false; },
   people: async () => ({ people: await rpc('admin_people') }),
   person: async b => { const p = token(b.id) && await rpc('admin_person', { p_id: b.id }); return p ? { person: { ...p, calls: p.calls.map(withLink) } } : null; },
   person_save: async b => {

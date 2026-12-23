@@ -16,3 +16,4 @@ tr:has(.n) th{width:auto}
 table{width:100%;border-collapse:collapse;margin:0 0 16px}th,td{text-align:left;vertical-align:top;padding:10px 0;border-top:1px solid #cdb993}th{font-weight:600;width:42%;padding-right:18px}td.n{text-align:right;white-space:nowrap;font-weight:600}
 input[type=email],input[type=text]{width:100%;min-height:48px;font:17px/1.4 Mukta,Arial,sans-serif;padding:10px;border:1.5px solid #6b5844;background:#fbf3df;color:#221a18;margin:4px 0 14px}address{font-style:normal;margin:0 0 14px}.foot{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:28px;font-size:15px}
 @media(max-width:520px){th,td{display:block;width:auto;padding:0}th{padding-top:10px}td{border:0;padding-bottom:10px}td.n{text-align:left}}
+figure{margin:0 0 26px;border-top:1px solid #cdb993;padding-top:18px}blockquote{margin:0 0 6px;overflow-wrap:anywhere}figcaption{font-size:15px;color:#4f4133}

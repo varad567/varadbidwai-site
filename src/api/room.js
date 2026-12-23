@@ -16,9 +16,9 @@ module.exports = route(['POST'], async (req, res, body) => {
   const name = `call-${b.id}-${Math.floor(start / 60e3)}`, // a moved call gets a fresh room, so an old closing time can't end it
      exp = Math.floor(end / 1000) + 3600; // an hour spare: nobody is cut off mid-sentence
   let room;
-  try { room = await daily('/rooms', { name, privacy: 'private', properties: { exp, max_participants: 2, enable_chat: false, enable_screenshare: false, enable_knocking: false, enable_prejoin_ui: true, start_video_off: false, eject_at_room_exp: true } }); }
+  try { room = await daily('/rooms', { name, privacy: 'private', properties: { exp, max_participants: 2, enable_chat: false, enable_screenshare: false, enable_knocking: false, enable_prejoin_ui: true, start_video_off: false, enable_people_ui: false, enable_pip_ui: true, enable_noise_cancellation_ui: true, geo: 'ap-south-1', eject_at_room_exp: true } }); }
   catch (e) { if (e.status === 400 && /exists/i.test(e.info)) room = await daily('/rooms/' + name); else throw e; }
   const k = await daily('/meeting-tokens', { properties: { room_name: name, exp, is_owner: host, user_name: host ? 'Varad' : nice(b.name) } });
   if (b.room !== name) await rpc('set_room', { p_id: b.id, p_room: name });
-  return res.status(200).json({ ...info, url: room.url, key: k.token });
+  return res.status(200).json({ ...info, chart: b.chart, url: room.url, key: k.token });
 });

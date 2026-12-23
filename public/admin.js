@@ -76,6 +76,15 @@ async function calls() {
   }
 }
 
+/* ---- feedback ---- */
+async function feedback() {
+  const j = await api('feedback'); if (j.error) return failed(feedback); const L = j.feedback, n = k => L.filter(f => f.answered === k).length;
+  const put = (f, show) => async e => { e.target.disabled = true; const r = await api('show', { id: f.id, show }); if (bad(r)) { e.target.disabled = false; return; } toast(show ? 'It’s on the site. The page can take five minutes to change.' : 'Taken off the site.'); feedback(); };
+  show(el('div', { class: 'head' }, el('div', {}, el('h1', {}, L.length ? 'What people said' : 'No feedback yet'), el('p', { class: 'lead' }, L.length ? `Did the call answer their question? Yes ${n('yes')}, partly ${n('partly')}, no ${n('no')}.` : 'People are asked when they leave a call. What they write lands here.'))),
+    L.map(f => el('section', {}, el('h2', {}, nice(f.name)), el('p', { class: 'lead' }, `${day(f.when)}. Answered: ${{ yes: 'yes', partly: 'partly', no: 'no' }[f.answered]}.` + (f.question ? ` They asked: ${f.question}` : '')), f.words && el('p', {}, f.words),
+      el('div', { class: 'acts' }, f.quote ? (f.shown ? el('button', { class: 'line', onclick: put(f, false) }, 'Take it off the site') : el('button', { onclick: put(f, true) }, 'Show it on the site')) : el('span', { class: 'tag' }, 'Just for you. They didn’t say yes to showing it.'), el('a', { class: 'btn line', href: '#person/' + f.person_id }, 'Everything about them')))));
+}
+
 /* ---- people ---- */
 let find = { q: '', p: '', s: '', h: '' };
 async function people() {
@@ -134,7 +143,7 @@ function door(msg) {
 async function go() {
   const [page, id] = (location.hash.slice(1) || 'calls').split('/'); $('top').hidden = false;
   document.querySelectorAll('nav a').forEach(a => (a.hash === '#' + (page === 'person' ? 'people' : page) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  scrollTo(0, 0); try { await ({ people, times, person: () => person(id) }[page] || calls)(); main.focus({ preventScroll: true }); } catch (e) { if (e.message !== 'signin') { console.error(e); failed(go); } }
+  scrollTo(0, 0); try { await ({ people, times, feedback, person: () => person(id) }[page] || calls)(); main.focus({ preventScroll: true }); } catch (e) { if (e.message !== 'signin') { console.error(e); failed(go); } }
 }
 $('out').onclick = async () => { await api('leave'); history.replaceState(null, '', '/admin'); door('You’re signed out.'); };
 addEventListener('hashchange', go);

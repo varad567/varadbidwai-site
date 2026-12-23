@@ -14,8 +14,9 @@ module.exports = route(['POST'], async (req, res, b) => {
   const p = typeof b.key === 'string' && /^[0-9a-f]{64}$/.test(b.key) ? await rpc('person_by_link', { p_hash: hash(b.key) }) : null;
   if (!p) return res.status(401).json({ error: 'link' });
   const log = what => rpc('log_access', { p_who: 'person', p_what: what, p_person: p.id });
-  if (b.do === 'see') { await log('saw own details'); const { id, stop, calls, ...rest } = p; return res.status(200).json({ ok: true, details: { ...rest, calls: calls.map(({ id: _i, token: _t, ...c }) => c) } }); }
+  if (b.do === 'see') { await log('saw own details'); const { id, stop, calls, ...rest } = p; return res.status(200).json({ ok: true, details: { ...rest, said: await rpc('feedback_of', { p_person: p.id }), calls: calls.map(({ id: _i, token: _t, ...c }) => c) } }); }
   if (b.do === 'stop') { await rpc('unsubscribe', { p_token: p.stop }); await log('stopped letters'); return res.status(200).json({ ok: true }); }
+  if (b.do === 'unquote') { await rpc('feedback_hide', { p_person: p.id }); await log('took back their words'); return res.status(200).json({ ok: true }); }
   if (b.do === 'name') { const n = text(b.name); if (!n || n.length > 80 || /https?:|www\./i.test(n)) return res.status(400).json({ error: 'check' }); await rpc('person_fix', { p_id: p.id, p_name: n }); await log('corrected name'); return res.status(200).json({ ok: true }); }
   if (b.do === 'delete') {
     for (const c of p.calls) if (c.status === 'confirmed' && Date.parse(c.when) > Date.now() && await rpc('cancel_booking', { p_token: c.token })) await recall(await rpc('reset_emails', { p_booking: c.id }));
