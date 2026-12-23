@@ -1,0 +1,6 @@
+.wide{width:min(720px,92vw)}form label{display:block;margin:0 0 14px}form input,form select{display:block;width:100%;height:50px;margin:4px 0 0!important;font:17px/1.4 Mukta,Arial,sans-serif;padding:10px;border:1.5px solid #6b5844;border-radius:0;background:#fbf3df;color:#221a18}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}form button{margin:0 14px 10px 0}form .err{margin:0 0 10px}form .err:empty{display:none}
+#out{margin:34px 0 10px;border-top:1px solid #cdb993;padding-top:26px;outline:none}#out h2{margin-top:0;font-size:clamp(28px,4.6vw,36px)}
+.strip svg{display:block;width:100%;height:auto;margin:10px 0 22px}.strip text{font:600 17px Mukta,Arial,sans-serif;fill:#221a18}.strip .s{font-weight:400;font-size:15px;fill:#4f4133}
+.chart{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:28px;align-items:center}.kundli{display:block;width:100%}.kundli path{fill:none;stroke:#1c2136;stroke-width:.7}.kundli text{font:6px 'Nothing You Could Do',cursive;fill:#1c2136;text-anchor:middle;dominant-baseline:central}.kundli .n{font-size:3.6px;font-family:Mukta,sans-serif;fill:#96190f}
+@media(max-width:560px){.three{grid-template-columns:.75fr 1.5fr 1fr;gap:0 10px}.three+.three{grid-template-columns:repeat(3,1fr)}.chart{grid-template-columns:1fr}.strip text{font-size:30px}.strip .s{font-size:27px}form .small{display:block}}

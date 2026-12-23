@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is my birth time accurate enough? Free kundli check | Varad Bidwai</title>
+<meta name="description" content="See your free kundli and how many minutes your birth time can be wrong before your lagna, the rising sign, changes. Nothing you type leaves your phone.">
+<link rel="canonical" href="https://varadbidwai.com/birth-time">
+<meta property="og:title" content="Is my birth time accurate enough?"><meta property="og:description" content="Your free kundli, and how many minutes it can be wrong before the lagna changes."><meta property="og:image" content="https://varadbidwai.com/mail/booked.jpg"><meta property="og:url" content="https://varadbidwai.com/birth-time">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/birth-time.css">
+</head>
+<body>
+<header><a href="/">Varad Bidwai</a></header>
+<main class="sheet wide">
+<h1>Is my birth time accurate enough?</h1>
+<p>Your lagna, the sign rising in the east when you were born, changes about every two hours. If you were born near a change, a few minutes can move every house in your kundli. Check how close you were.</p>
+<form id="f" novalidate>
+<div class="three"><label>Day<input id="d" type="text" inputmode="numeric" maxlength="2" autocomplete="bday-day" placeholder="DD"></label><label>Month<select id="m" autocomplete="bday-month"></select></label><label>Year<input id="y" type="text" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="YYYY"></label></div>
+<div class="three"><label>Hour<input id="h" type="text" inputmode="numeric" maxlength="2" placeholder="HH"></label><label>Minute<input id="n" type="text" inputmode="numeric" maxlength="2" placeholder="MM"></label><label>am or pm<select id="ap"><option value="">Choose</option><option>am</option><option>pm</option></select></label></div>
+<label>Birthplace in India<input id="c" type="text" list="towns" autocomplete="off" placeholder="Start typing"></label><datalist id="towns"></datalist>
+<label>How sure are you of the time?<select id="u"><option value="2">It’s on my birth certificate</option><option value="5">Give or take 5 minutes</option><option value="15" selected>Give or take 15 minutes</option><option value="30">Give or take half an hour</option><option value="60">Give or take an hour</option></select></label>
+<p class="err" id="e" role="alert"></p>
+<button>Check my time</button> <span class="small">It’s worked out on your own phone or computer. Nothing is sent or saved.</span>
+</form>
+<section id="out" hidden tabindex="-1">
+<h2 id="oh"></h2><p id="op"></p>
+<div class="strip"><svg id="bar" role="img" viewBox="0 0 600 118"></svg></div>
+<div class="chart"><div id="k"></div><div><p id="moon"></p><p id="ifoff"></p><p><a class="btn" href="/">Ask Varad about this chart, free</a></p><p class="small">Fifteen minutes by video, in Hindi, Marathi or English.</p></div></div>
+</section>
+<section>
+<h2>How much can a few minutes change?</h2>
+<p>The planets hardly move in ten minutes. The horizon does. It passes through all twelve signs in a day, so each one rises for about two hours, some for less and some for more, depending on where you were born.</p>
+<p>In the kundli used here, the rising sign becomes the first house and the other eleven follow it. If the rising sign is wrong, every planet lands in a different house. If it’s right, being a few minutes off leaves this chart exactly as it is.</p>
+<h2>Where can I find my exact birth time?</h2>
+<ul><li>The hospital’s discharge card or birth record. The hospital may still have its register.</li><li>A kundli your family had made when you were born.</li><li>A baby book, a diary, or a message sent that day.</li><li>Your mother, or whoever was there. Ask what was happening just before and after.</li></ul>
+<p>Many Indian birth certificates give only the date. Check yours before you count on it.</p>
+<h2>What if I don’t know it at all?</h2>
+<p>Then no one can be sure of your lagna or your houses. Your Moon sign is usually safe, because the Moon stays in one sign for a little over two days. Be careful with anyone who fills in a time for you without saying it’s a guess.</p>
+<h2>How is this worked out?</h2>
+<p>With the sidereal zodiac, the Lahiri ayanamsa and one sign to each house. It assumes Indian Standard Time. Some older times need correcting first: Kolkata and Mumbai kept their own clocks for years after 1906, and India’s clocks ran an hour ahead for much of 1942 to 1945.</p>
+</section>
+<p class="foot"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/said">Reviews</a><a href="/birth-time">Birth time check</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></p>
+</main>
+<script src="/astronomy.js" defer></script><script src="/kundli.js" defer></script><script src="/places.js" defer></script><script src="/birth-time.js" defer></script>
+</body>
+</html>

@@ -22,7 +22,7 @@ ${body}
 <h2 id="write">Had a call with me?</h2>
 <form id="rf" novalidate><label for="re">The email you booked with</label><input type="email" id="re" autocomplete="email" maxlength="200"><button>Send me the review link</button><p id="rs" class="small" role="status"></p></form>
 <p><a href="/">Ask your question</a></p>
-<p class="foot"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/said">Reviews</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></p>
+<p class="foot"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/said">Reviews</a><a href="/birth-time">Birth time check</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></p>
 </main>
 <script src="/review.js"></script>
 </body>
