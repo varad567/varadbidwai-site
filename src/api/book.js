@@ -13,7 +13,6 @@ const placements = k => Object.fromEntries(k.houses.flatMap((h, i) => h.in.map(p
 module.exports = route(['POST'], async (req, res, b) => {
   const bad = f => res.status(400).json({ error: 'check', field: f });
   const name = text(b.name), email = text(b.email).toLowerCase(), question = text(b.question).slice(0, 200).toWellFormed();
-  if (b.website) return res.status(200).json({ ok: true }); // a box people can't see; only robots fill it
   if (!name || name.length > 80 || /https?:|www\.|[a-z0-9]\.[a-z]{2,}\b/i.test(name)) return bad('name');
   if (email.length > 200 || !EMAIL.test(email)) return bad('email');
   const d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(b.birth_date || ''), t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(b.birth_time || ''), place = AT.get(b.birth_place), at = Date.parse(b.starts_at);
