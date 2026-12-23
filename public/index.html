@@ -85,21 +85,24 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 @media(max-width:900px) and (orientation:portrait){#morn .after{position:fixed;width:auto;left:0;right:0;bottom:0;padding:44px 24px 14px;background:linear-gradient(transparent,rgba(17,14,34,.9) 52px)}#morn .after .act{margin:0}#morn .after .fine{font-size:13.5px!important;margin:0!important;max-width:none}}
 @media(max-height:520px) and (min-width:560px){#morn .h{font-size:27px;text-shadow:0 0 10px #0d2633,0 0 3px #0d2633}}
 @media(prefers-reduced-motion:reduce){.seal,#birds,#morn>*{animation:none!important}.words,.name,.link{transition:none!important}#desk,.paper,.signed .sig,.ghost{transition:none!important}}
+.words .facts{margin-top:18px;font-size:15.5px;line-height:1.5;color:#c4ccd2}@media(max-width:700px){.words .facts{margin-top:10px;font-size:14px}}@media(max-height:640px){.words .facts{display:none}}
+#said{background:#f4e8cf;color:#221a18;padding:clamp(54px,9vh,100px) clamp(20px,6vw,90px) 34px}#said .in{display:grid;grid-template-columns:minmax(260px,1fr) 1.7fr;gap:30px clamp(30px,6vw,90px);max-width:1180px;margin:0 auto}#said h2{font:400 clamp(32px,3.6vw,46px)/1.05 'IM Fell Double Pica',Georgia,serif;margin-bottom:14px}#said p+p{margin-top:12px}#said a{color:#96190f;text-underline-offset:3px}#said figure{border-top:1px solid #cdb993;padding:18px 0 22px}#said blockquote{font:21px/1.5 'Nothing You Could Do',cursive;color:#96190f;margin-bottom:6px;overflow-wrap:anywhere}#said figcaption{font-size:15px;color:#4f4133}#said .end{display:flex;flex-wrap:wrap;gap:6px 18px;max-width:1180px;margin:46px auto 0;font-size:15px}#sq:empty{display:none}@media(max-width:760px){#said .in{grid-template-columns:1fr}}body:has(#desk:not([hidden])) #said,body:has(#morn:not([hidden])) #said{display:none}
 .legal a{background:#0b0f1c;padding:3px 6px}
-@media(max-width:900px){.legal .more{display:none}}
+@media(max-width:900px){.legal .more{display:none}}.plain .thought{display:none}#morn .after .fine.step{font-size:20px!important;line-height:1.35;font-weight:600;max-width:26em}
 </style>
 </head>
 <body>
 <main class="scene" id="scene">
 <canvas id="cv" role="img" aria-label="Ink engraving of an old balcony house at night. Every window is dark except one, where a person sits awake with their knees drawn up."></canvas>
 <header><a class="name" href="#scene">Varad Bidwai</a></header>
-<nav class="legal" aria-label="Small print"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/privacy">Privacy</a><a class="more" href="/contact">Contact</a><a class="more" href="/terms">Terms</a><a class="more" href="/refunds">Refunds</a></nav>
+<nav class="legal" aria-label="Small print"><a href="/about">About</a><a href="/pricing">Prices</a><a href="#said">Reviews</a><a class="more" href="/privacy">Privacy</a><a class="more" href="/contact">Contact</a><a class="more" href="/terms">Terms</a><a class="more" href="/refunds">Refunds</a></nav>
 <div class="words" id="words">
 <form id="ask">
 <h1>Astrology without the meter running.</h1>
 <label for="q">What’s keeping you up tonight?</label>
 <input id="q" maxlength="64" autocomplete="off" enterkeyhint="go" placeholder="write it here">
 <div class="act"><button class="btn">Book my free 15 minutes</button><span>Then <b>₹999</b> for 30 minutes, or <b>₹799</b><br>within 7 days of your free call</span></div>
+<p class="facts">Evenings at 6:00, 6:30 and 7:00, India time.<br>Hindi, Marathi or English. Never recorded.</p>
 </form>
 <div id="yes" tabindex="-1" hidden>
 <h1 class="h">Someone else is awake.</h1>
@@ -117,6 +120,8 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 <svg id="birds" viewBox="0 0 260 90" aria-hidden="true" hidden><g fill="none" stroke="#28122c" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40Q22 26 32 40Q42 26 56 38"/><path d="M78 18Q88 7 96 18Q105 7 116 16"/><path d="M92 60Q103 48 112 60Q121 48 134 58"/><path d="M152 34Q161 24 168 34Q176 24 186 32"/><path d="M206 62Q214 53 220 62Q227 53 236 60"/></g></svg>
 <p class="thought" id="th" aria-hidden="true">&nbsp;</p>
 </main>
+<section id="said" aria-labelledby="sh"><div class="in"><div><h2 id="sh">What people said</h2><p id="sp">No reviews yet. I’ve only just opened. After your call, you can tell me what you thought. Nothing goes up without your yes.</p><p><a href="/said#write">Had a call? Write yours</a></p></div><div id="sq"></div></div>
+<p class="end"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/said">Reviews</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></p></section>
 <section id="desk" aria-label="At Varad’s desk" data-step="1" hidden>
 <canvas id="dk" aria-hidden="true"></canvas>
 <button class="home" id="home">Back outside</button>
@@ -127,7 +132,7 @@ input::placeholder{color:#a7b0bb;opacity:1}input:focus{outline:0;border-bottom-w
 <div class="f3"><label for="bd">Day<input id="bd" inputmode="numeric" maxlength="2" placeholder="DD" autocomplete="off"></label><label for="bm">Month<select id="bm"><option value="">Month</option></select></label><label for="by">Year<input id="by" inputmode="numeric" maxlength="4" placeholder="YYYY" autocomplete="off"></label></div>
 <div class="f3 t"><label for="bh">Hour<input id="bh" inputmode="numeric" maxlength="2" placeholder="HH" autocomplete="off"></label><label for="bn">Minute<input id="bn" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="off"></label><label for="bp">am or pm<select id="bp"><option value="">am/pm</option><option>am</option><option>pm</option></select></label></div>
 <div class="f1"><label for="bc">Birthplace in India<input id="bc" list="cities" placeholder="Start typing" autocomplete="off"></label><datalist id="cities"></datalist></div>
-<p class="err" id="be" role="alert"></p><div id="which" role="group" aria-label="State"></div><button class="btn">Draw my kundli</button><p class="note">No exact time? Check your birth certificate first. Varad only takes calls with one, because a guessed time can give the wrong chart.</p><p class="note">Your details are for your chart and your call. They’re never sold, and nobody writes to you about anything else unless you tick yes. <a href="/privacy" target="_blank" rel="noopener">What happens to them</a>.</p>
+<p class="err" id="be" role="alert"></p><div id="which" role="group" aria-label="State"></div><button class="btn">Draw my kundli</button><p class="note">No exact time? Check your birth certificate first. Varad needs your real birth time, because a guessed one can give the wrong chart.</p><p class="note">Your details are for your chart and your call. They’re never sold, and nobody writes to you about anything else unless you tick yes. <a href="/privacy" target="_blank" rel="noopener">What happens to them</a>.</p>
 </form></div>
 <div data-on="2" hidden><p class="mine big" id="mine2"></p><h2>Give him a moment.</h2><p class="sub">The square first, then where each planet stood when you were born. </p><button type="button" class="link" id="skip">Skip the drawing</button></div>
 <div data-on="3" hidden><h2 id="th3" tabindex="-1">Now pick your free call.</h2><p class="sub">Fifteen minutes with Varad by video, camera on, in Hindi, Marathi or English. No card needed.</p>

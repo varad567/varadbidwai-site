@@ -167,7 +167,7 @@ $('tf').onsubmit=async e=>{e.preventDefault();if(busy)return;const had=pick;days
     try{const r=await fetch(moving?'/api/manage':'/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(moving?{t:moving,do:'move',starts_at:moment().toISOString()}:{name:$('nm').value.trim(),email:$('em').value.trim(),question:said||'',starts_at:moment().toISOString(),...born.send,offers:$('ok1').checked,letters:$('ok2').checked,terms:'2026-12-23',privacy:'2026-12-23',website:$('hp').value})});done=await r.json()}catch{done={error:'down'}}
     busy=false;go.textContent=was;go.removeAttribute('aria-disabled');
     if(!done.ok){$('we').textContent=WRONG[done.error]||(done.error==='check'?'Something in the form doesn’t look right. Check your name and email.':'We couldn’t save that. Your details are still here, so try again in a minute.');if(done.error==='taken'){pick=null;await fetchTimes();days()}return}
-    moving=done.token}
+    if(!done.mailed){$('we').textContent='The email didn’t go out. Check the address and press the button again.';return}moving=done.token||null}
   document.activeElement.blur();
   on=false;desk.classList.remove('in');setTimeout(()=>desk.hidden=true,still?0:700);
   Morning.come(kept={name:$('nm').value.trim(),day:`${x.day}, ${x.n} ${x.m}`,time:pick.t,zone:'India time'+(local()?`\n${local()}`:''),near:x.near,kundli:kc,live:done,email:$('em').value.trim(),at:moment(),question:said})};

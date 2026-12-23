@@ -76,6 +76,13 @@ async function calls() {
   }
 }
 
+/* ---- written readings ---- */
+async function readings() {
+  const j = await api('readings'); if (j.error) return failed(readings);
+  show(el('div', { class: 'head' }, el('div', {}, el('h1', {}, 'Written readings'), el('p', { class: 'lead' }, j.readings.length ? 'Pick a call. You write on the left, the pages fill on the right, then save it as a PDF.' : 'Once a call has begun it appears here, ready for a written reading.'))),
+    el('ul', { class: 'people' }, j.readings.map(r => el('li', {}, el('a', { href: '/reading#' + r.id }, el('span', {}, el('span', { class: 'who' }, nice(r.name)), el('br'), el('span', { class: 'tag' }, r.question || 'No question written')), el('span', {}, `${day(r.starts_at)}`), el('span', { class: 'tag' }, r.status === 'sent' ? 'Sent' : r.status ? `Draft, ${day(r.updated_at)}` : 'Not started'))))));
+}
+
 /* ---- feedback ---- */
 async function feedback() {
   const j = await api('feedback'); if (j.error) return failed(feedback); const L = j.feedback, n = k => L.filter(f => f.answered === k).length;
@@ -136,14 +143,14 @@ async function times() {
 const show = (...k) => main.replaceChildren(...k.flat().filter(Boolean));
 const failed = again => show(el('h1', {}, 'This isn’t loading.'), el('p', { class: 'lead' }, 'Check your connection. Nothing has been lost.'), el('div', { class: 'acts' }, el('button', { onclick: again }, 'Try again')));
 function door(msg) {
-  $('top').hidden = true; const p = el('p', { role: 'status' }, msg || 'We’ll send a sign-in link to your own Gmail. There’s no password.');
-  const b = el('button', { onclick: async () => { b.disabled = true; const j = await api('link'); if (j.ok) { p.textContent = 'Sent. Open the link from your Gmail within 15 minutes, on this device.'; b.textContent = 'Send another'; setTimeout(() => { b.disabled = false; }, 20000); } else { b.disabled = false; p.textContent = j.error === 'slow' ? 'That’s a lot of links. Wait an hour, then try again.' : 'The email didn’t go. Try again in a minute.'; } } }, 'Send me a link');
-  show(el('div', { class: 'door' }, el('h1', {}, 'Varad’s desk'), p, b));
+  $('top').hidden = true; const p = el('p', { role: 'status' }, msg || 'Type your own Gmail address and we’ll send it a sign-in link. There’s no password.'), box = el('input', { type: 'email', autocomplete: 'email', id: 'own' });
+  const b = el('button', { onclick: async () => { b.disabled = true; const j = await api('link', { email: box.value }); if (j.ok) { p.textContent = 'Sent, if that was your address. Open the link from your Gmail within 15 minutes, on this device.'; b.textContent = 'Send another'; setTimeout(() => { b.disabled = false; }, 20000); } else { b.disabled = false; p.textContent = j.error === 'slow' ? 'That’s a lot of links. Wait an hour, then try again.' : 'The email didn’t go. Try again in a minute.'; } } }, 'Send me a link');
+  show(el('div', { class: 'door' }, el('h1', {}, 'Varad’s desk'), p, el('label', {}, 'Your Gmail', box), b));
 }
 async function go() {
   const [page, id] = (location.hash.slice(1) || 'calls').split('/'); $('top').hidden = false;
   document.querySelectorAll('nav a').forEach(a => (a.hash === '#' + (page === 'person' ? 'people' : page) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  scrollTo(0, 0); try { await ({ people, times, feedback, person: () => person(id) }[page] || calls)(); main.focus({ preventScroll: true }); } catch (e) { if (e.message !== 'signin') { console.error(e); failed(go); } }
+  scrollTo(0, 0); try { await ({ people, times, feedback, readings, person: () => person(id) }[page] || calls)(); main.focus({ preventScroll: true }); } catch (e) { if (e.message !== 'signin') { console.error(e); failed(go); } }
 }
 $('out').onclick = async () => { await api('leave'); history.replaceState(null, '', '/admin'); door('You’re signed out.'); };
 addEventListener('hashchange', go);

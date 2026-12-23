@@ -14,6 +14,13 @@ module.exports = route(['GET', 'POST'], async (req, res, body) => {
     let mailed = false; try { mailed = await post(r.id); await tellVarad(await rpc('booking_view', { p_token: r.token }), 'new'); } catch (e) { console.error('gift mail', e.message); }
     return res.status(200).json({ ok: true, token: r.token, starts_at: r.starts_at, mailed });
   }
+  const ok = token(src.ok);
+  if (ok) { // the tap in their email: now it is a booking
+    if (req.method === 'GET') return res.status(405).json({ error: 'method' });
+    const r = await rpc('confirm_booking', { p_confirm: ok }); if (r.error) return res.status(409).json({ error: r.error });
+    let mailed = true; if (!r.already) try { mailed = await post(r.id); await tellVarad(await rpc('booking_view', { p_token: r.token }), 'new'); } catch (e) { mailed = false; console.error('after booking', e.message); }
+    return res.status(200).json({ ok: true, token: r.token, starts_at: r.starts_at, mailed });
+  }
   const t = token(src.t); if (!t) return res.status(404).json({ error: 'unknown' });
   const b = await rpc('booking_view', { p_token: t }); if (!b) return res.status(404).json({ error: 'unknown' });
   if (req.method === 'GET') return res.status(200).json({ booking: show(b) });
@@ -25,6 +32,7 @@ module.exports = route(['GET', 'POST'], async (req, res, body) => {
   }
   if (body.do === 'move') {
     if (!Number.isFinite(Date.parse(body.starts_at))) return res.status(400).json({ error: 'check' });
+    if (!(await rpc('allow_try', { p_who: 'b:' + b.id, p_what: 'move', p_max: 4, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
     const r = await rpc('move_booking', { p_token: t, p_starts: new Date(body.starts_at).toISOString() });
     if (r.error) return res.status(409).json({ error: r.error });
     let mailed = true;

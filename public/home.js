@@ -56,7 +56,7 @@ function go(on,fast){
 $('ask').onsubmit=e=>{e.preventDefault();q.blur();mine=q.value.trim();go(true)};
 $('undo').onclick=()=>go(false);
 /* the real thing: what happens next, a calendar entry, and a ticket to keep */
-function settled(b){if(!b.live)return;const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),end=new Date(+b.at+9e5),link=location.origin+'/call?t='+b.live.token;
+function settled(b){if(!b.live)return;const step=!b.live.token;$('mf').classList.toggle('step',step);if(step){$('mg').hidden=$('ms').hidden=true;$('mf').textContent=`One more step: tap the link we’ve sent to ${b.email} within 30 minutes. Until then this time isn’t yours.`;return}const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),end=new Date(+b.at+9e5),link=location.origin+'/call?t='+b.live.token;
   $('mf').textContent=(b.live.mailed?`You’re booked. The link is on its way to ${b.email}.`:'You’re booked, but the email didn’t go out. Add it to your calendar now, because that carries your link.')+' After this call, 30 minutes is ₹999, or ₹799 within 7 days.';
   $('mg').hidden=$('ms').hidden=false;$('mg').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Call with Varad Bidwai')+`&dates=${z(b.at)}/${z(end)}&details=`+encodeURIComponent('Open your call here: '+link);
   $('ms').onclick=()=>ticket(b)}
@@ -196,3 +196,6 @@ const start=()=>{frame();view=still?wide:near;draw().catch(e=>{scene.classList.a
 Promise.race([document.fonts?Promise.all([document.fonts.load("30px 'Nothing You Could Do'"),document.fonts.load("60px 'IM Fell Double Pica'")]):0,wait(1500)]).catch(()=>{}).then(start);
 const hot=window.claude?.hot;if(hot){hot.snapshot(()=>({v:q.value,desk:DeskState.save()}));const back=d=>{DeskState.load(d?.desk);if(d?.v){q.value=d.v;setTimeout(()=>q.dispatchEvent(new Event('input')),400)}};hot.ready?hot.ready(back):back(hot.data)}
 }
+
+/* reviews under the scene: only real ones, only with a yes */
+fetch('/api/said').then(r=>r.json()).then(j=>{if(!j.said||!j.said.length)return;$('sp').textContent='Written by people after their call. A selection, not a rating.';for(const q of j.said){const f=document.createElement('figure'),b=document.createElement('blockquote'),c=document.createElement('figcaption');b.textContent=q.words;c.textContent=q.name;f.append(b,c);$('sq').append(f)}if(j.more){const p=document.createElement('p'),a=document.createElement('a');a.href='/said';a.textContent='Read the rest';p.append(a);$('sq').append(p)}}).catch(()=>{});

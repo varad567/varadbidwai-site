@@ -9,6 +9,7 @@ module.exports = route(['POST'], async (req, res, body) => {
   const t = token(body.t), b = t && (await rpc('booking_view', { p_token: t }));
   if (!b) return res.status(404).json({ error: 'unknown' });
   if (b.status === 'cancelled') return res.status(409).json({ error: 'cancelled' });
+  if (b.status === 'held') return res.status(409).json({ error: 'held' });
   const host = !!body.h && same(body.h, sign('host', b.id)), start = Date.parse(b.starts_at), end = Date.parse(b.ends_at), now = Date.now();
   const info = { name: nice(b.name), starts_at: b.starts_at, ends_at: b.ends_at, question: b.question, host, ...(host ? { chart: b.chart } : {}) };
   if (now < start - (host ? 30 : 10) * 60e3) return res.status(200).json({ ...info, early: true });

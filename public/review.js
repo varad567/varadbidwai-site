@@ -1,0 +1,3 @@
+// "Had a call? Write yours": the link goes only to an address that has really had one
+const f=document.getElementById('rf');f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),s=document.getElementById('rs');if(b.disabled)return;b.disabled=true;s.textContent='';let j;try{j=await(await fetch('/api/details',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({do:'review',email:document.getElementById('re').value})})).json()}catch{j={}}b.disabled=false;
+  s.textContent=j.ok?'Check your email. If we’ve had a call, your link is on its way.':j.error==='check'?'That email doesn’t look right.':j.error==='slow'?'That’s a lot of tries today. Try again tomorrow.':'That didn’t go through. Try again in a minute.'};

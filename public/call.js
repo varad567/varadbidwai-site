@@ -20,10 +20,12 @@ async function go(){
   clearTimeout(timer);const t=Q.get('t');if(!t)return say('Open this page from your email.','The link in your email knows which call is yours.');
   let j;try{const r=await fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,h:Q.get('h')||undefined})});j=await r.json()}catch{j={error:'down'}}
   if(j.error==='unknown')return say('We can’t find that call.','Check that you opened the whole link from your email.');
+  if(j.error==='held')return say('One tap to go.','Open the email we sent you and press “Yes, keep my time”.');
   if(j.error==='cancelled'){say('This call was cancelled.','You’re welcome to choose another time.');return link('Choose a time','/')}
   if(j.error){say('The room isn’t opening.','We’re trying again by itself. Keep this page open.');timer=setTimeout(go,15000);return}
   $('q').hidden=!j.question;$('q').textContent=j.question||'';
   if(j.over)return after(j.host);
+  if(Q.get('say')&&!j.host&&!j.early){after.can=Date.parse(j.ends_at)+36e5>Date.now();return after(false)}
   if(j.early){const open=Date.parse(j.starts_at)-(j.host?30:10)*6e4;say(`${f(j.starts_at,{weekday:'long',day:'numeric',month:'long'})}, ${clock(j.starts_at)}`,`India time. The room opens at ${clock(open)}. You can leave this page open and it will let you in.`);if(!j.host)link('Move or cancel','/manage?t='+encodeURIComponent(t));timer=setTimeout(go,Math.min(6e4,Math.max(3000,open-Date.now()+1000)));return}
   if(!window.Daily){say('The video isn’t loading.','Check your internet, then open this page again.');return}
   call=Daily.createFrame($('frame'),{showLeaveButton:true,showFullscreenButton:true,iframeStyle:{width:'100%',height:'100%',border:'0'},theme:{colors:{accent:'#ffbe62',accentText:'#1c2136',background:'#0b0f1c',backgroundAccent:'#1c2136',baseText:'#f3ead9',border:'#2c3560',mainAreaBg:'#0b0f1c',mainAreaBgAccent:'#1c2136',mainAreaText:'#f3ead9',supportiveText:'#c4b9a4'}}});

@@ -1,13 +1,11 @@
-// Varad's panel. Signing in: a one-time link goes to his own inbox and nowhere else; the browser then keeps a signed cookie for 14 days.
+// Varad's panel. Signing in: a one-time link goes to his own inbox and nowhere else; the browser then keeps a random key for 14 days. Signing out ends every session everywhere.
 const crypto = require('crypto');
 const { env, SITE, rpc, route, sign, same, token, text, visitor } = require('../lib/core');
 const { letters, send, recall } = require('../lib/mail');
 const DAYS = 14, COOKIE = '__Host-desk', hash = v => crypto.createHash('sha256').update(v).digest('hex');
 const cookie = (v, age) => `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
-const signedIn = req => {
-  const m = new RegExp(`(?:^|; )${COOKIE}=(\\d{13})\\.([0-9a-f]{32})\\.([0-9a-f]{40})(?:;|$)`).exec(req.headers.cookie || '');
-  return !!m && env('CRON_SECRET').length > 0 && Number(m[1]) > Date.now() && same(m[3], sign('session', m[1] + '.' + m[2]));
-};
+const session = req => { const m = new RegExp(`(?:^|; )${COOKIE}=([0-9a-f]{64})(?:;|$)`).exec(req.headers.cookie || ''); return m && hash(m[1]); };
+const signedIn = async req => { const h = session(req); return !!h && (await rpc('admin_session_ok', { p_hash: h })); };
 const withLink = c => ({ ...c, host: sign('host', c.id) });
 const KIN = ['', 'single', 'in a relationship', 'engaged', 'married', 'separated', 'divorced', 'widowed'];
 
@@ -15,6 +13,9 @@ const act = {
   home: async () => { const h = await rpc('admin_home'); return { ...h, calls: h.calls.map(withLink) }; },
   feedback: async () => ({ feedback: await rpc('admin_feedback') }),
   show: async b => { const t = token(b.id); return t ? rpc('admin_show', { p_booking: t, p_show: b.show === true }) : false; },
+  readings: async () => ({ readings: await rpc('admin_readings') }),
+  reading: async b => { const t = token(b.id), r = t && await rpc('reading_get', { p_booking: t }); return r ? { reading: r } : null; },
+  reading_save: async b => { const t = token(b.id), c = b.content; return t && c && typeof c === 'object' && !Array.isArray(c) ? rpc('reading_save', { p_booking: t, p_content: JSON.parse(JSON.stringify(c, (k, v) => (typeof v === 'string' ? text(v).slice(0, 3000) : v))), p_sent: b.sent === true }) : false; },
   people: async () => ({ people: await rpc('admin_people') }),
   person: async b => { const p = token(b.id) && await rpc('admin_person', { p_id: b.id }); return p ? { person: { ...p, calls: p.calls.map(withLink) } } : null; },
   person_save: async b => {
@@ -45,18 +46,21 @@ const act = {
 module.exports = route(['POST'], async (req, res, b) => {
   if (!req.headers.origin) return res.status(403).json({ error: 'origin' }); // browsers always say where a request came from
   if (b.do === 'link') {
-    if (!(await rpc('allow_try', { p_who: visitor(req), p_what: 'admin', p_max: 5, p_hours: 1 })) || !(await rpc('allow_try', { p_who: 'everyone', p_what: 'admin', p_max: 30, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
+    // he types his own address first, so strangers can't fill his inbox or use up the day's links; a wrong one gets the same answer
+    if (!(await rpc('allow_try', { p_who: visitor(req), p_what: 'admin', p_max: 5, p_hours: 1 }))) return res.status(429).json({ error: 'slow' });
+    if (!same(hash(text(b.email).toLowerCase()), hash(env('VARAD_EMAIL').toLowerCase()))) return res.status(200).json({ ok: true });
+    if (!(await rpc('allow_try', { p_who: 'varad', p_what: 'admin', p_max: 30, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
     const key = crypto.randomBytes(32).toString('hex'); await rpc('admin_link_new', { p_hash: hash(key) });
     await send(env('VARAD_EMAIL'), letters.signIn(`${SITE()}/admin#${key}`), hash(key).slice(0, 40));
     return res.status(200).json({ ok: true });
   }
   if (b.do === 'enter') {
     if (!/^[0-9a-f]{64}$/.test(b.key) || !(await rpc('admin_link_use', { p_hash: hash(b.key) }))) return res.status(401).json({ error: 'link' });
-    const v = `${Date.now() + DAYS * 864e5}.${crypto.randomBytes(16).toString('hex')}`;
-    res.setHeader('set-cookie', cookie(`${v}.${sign('session', v)}`, DAYS * 86400)); await rpc('log_access', { p_who: 'varad', p_what: 'signed in' }); return res.status(200).json({ ok: true });
+    const v = crypto.randomBytes(32).toString('hex'); await rpc('admin_session_new', { p_hash: hash(v), p_days: DAYS });
+    res.setHeader('set-cookie', cookie(v, DAYS * 86400)); await rpc('log_access', { p_who: 'varad', p_what: 'signed in' }); return res.status(200).json({ ok: true });
   }
-  if (b.do === 'leave') { res.setHeader('set-cookie', cookie('', 0)); return res.status(200).json({ ok: true }); }
-  if (!signedIn(req)) return res.status(401).json({ error: 'signin' });
+  if (b.do === 'leave') { if (await signedIn(req)) await rpc('admin_sessions_end'); res.setHeader('set-cookie', cookie('', 0)); return res.status(200).json({ ok: true }); }
+  if (!(await signedIn(req))) return res.status(401).json({ error: 'signin' });
   if (typeof b.do !== 'string' || !Object.hasOwn(act, b.do)) return res.status(400).json({ error: 'check' });
   // a year's record of every time client details are opened or changed
   await rpc('log_access', { p_who: 'varad', p_what: b.do, p_person: ['person', 'person_save', 'forget'].includes(b.do) ? token(b.id) : null });

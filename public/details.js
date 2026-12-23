@@ -12,6 +12,7 @@ function list(d){
   for(const y of d.payments)rows.push([`Payment, ${when(y.when)}`,`₹${y.rupees}, ${y.status}`]);
   for(const a of d.agreed)rows.push([`${a.yes?'You said yes':'You said no'}, ${when(a.when)}`,KIND[a.what]+(a.version?`. Notice of ${when(a.version+'T12:00:00+05:30')}`:'')]);
   for(const f of d.said)rows.push([`After your call, ${when(f.when)}`,[`Did it answer your question? ${{yes:'Yes',partly:'Partly',no:'No'}[f.answered]}`,f.words,f.quote?(f.shown?'Shown on the site with your first name':'You said Varad may show it. It isn’t up now'):''].filter(Boolean).join('\n')]);
+  if(d.reading)rows.push(['Written reading','Varad has written one for you. If it hasn’t reached you, write to hello@varadbidwai.com.']);
   if(d.has_notes)rows.push(['Private notes','Varad has written some about your call. Write to hello@varadbidwai.com to see them.']);
   return rows.filter(r=>r[1]!=null&&r[1]!=='');
 }

@@ -24,6 +24,17 @@ function page({ title, art, peek, body, foot, signed = true }) {
 const plain = html => html.replace(/<title>.*?<\/title>|<style>.*?<\/style>|<div style="display:none.*?<\/div>/gs, '').replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, '$1\n\n').replace(/<\/td>/g, '\n').replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs, '$2: $1').replace(/<br>/g, '\n').replace(/<\/(p|h1|h2)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/ *&nbsp; */g, '\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
 
 const letters = {
+  // these two go to an address nobody has proved is theirs yet, so they repeat nothing that was typed
+  confirm(b) {
+    const w = when(b.starts_at);
+    return { subject: `Tap to keep your time: ${w.day}, ${w.time}`, html: page({ title: 'One tap, and it’s yours.', peek: 'Your time is held for 30 minutes.', body:
+      P('Someone, I hope you, picked this time on varadbidwai.com. I’m holding it for 30 minutes.') + T(w, 'India time. Fifteen minutes, by video, free.') + B('Yes, keep my time', `${SITE()}/manage?ok=${b.confirm}`), foot: 'Wasn’t you? Ignore this. Nothing is booked, and the details are deleted within a day.' }) };
+  },
+  already(b) {
+    const w = when(b.starts_at), past = Date.parse(b.starts_at) < Date.now();
+    return { subject: past ? 'You’ve had your free call' : `You already have a time: ${w.day}, ${w.time}`, html: page({ title: past ? 'You’ve had your free call.' : 'You already have a time.', peek: past ? 'The free one is once per person.' : 'Your link is inside.', body:
+      past ? P('Someone tried to book a free call with this address. The free one is once per person, and we’ve had ours. If something is still on your mind, reply to this email.') : P('Someone tried to book a free call with this address, and you already have one. Here it is.') + T(w, 'India time.') + B('Open or move my call', `${SITE()}/manage?t=${b.token}`), foot: 'Wasn’t you? You can ignore this. Nothing has changed.' }) };
+  },
   confirmed(b, moved) {
     const w = when(b.starts_at), name = nice(b.name), art = moved ? { src: 'mail/moved.jpg', alt: 'Your new time.' } : { src: 'mail/booked.jpg', alt: 'You’re booked.' };
     return { subject: `${moved ? 'Moved: we talk' : 'We talk'} on ${w.day}, ${w.time}`, html: page({ art, peek: 'Your private link is inside. Nothing to install, nothing to pay.', body:
@@ -48,6 +59,12 @@ const letters = {
       H('And something from me') + P('Fifteen minutes with me, free. Choose a time <b>before midnight tonight, India time</b>. The call itself can be any open evening in the next seven days.') + B('Choose my time', `${SITE()}/manage?gift=${g.token}`) +
       P('If today is already full of people and cake, leave it. That’s a better use of a birthday.'), foot: `You’re getting this because you said yes to letters from varadbidwai.com. ${A('Stop them', `${SITE()}/manage?stop=${g.unsubscribe_token}`, '#e8d3a0')} any time.` }),
       unsubscribe: `${SITE()}/api/unsubscribe?t=${g.unsubscribe_token}` };
+  },
+  // the morning after a call, and when someone asks to write a review from the site
+  after(b) {
+    return { subject: 'How was our call?', html: page({ title: `Thank you for coming, ${nice(b.name)}.`, peek: 'Two questions, one minute.', body:
+      P('I’d like to know whether the call answered your question. If it only half did, or didn’t, that helps me most.') + (b.question ? ASK(b.question) : '') + B('Tell me how it went', `${SITE()}/call?t=${b.token}&amp;say=1`) +
+      P('Only I read it. If you’d like others to see it, there’s a box to tick, and it goes up with your first name.'), foot: `I send this once after a call. ${A('See or delete your details', `${SITE()}/details`, '#e8d3a0')}.` }) };
   },
   // when Varad has to cancel
   sorry(b, message) {
@@ -75,7 +92,7 @@ async function resend(path, body, idem) {
   if (!r.ok) throw new Error('mail ' + r.status + ' ' + (j.message || ''));
   return j;
 }
-const send = (to, l, idem, at) => resend('/emails', { from: env('MAIL_FROM'), to: [to], ...(env('VARAD_EMAIL') ? { reply_to: env('VARAD_EMAIL') } : {}), subject: l.subject, html: l.html, text: plain(l.html), ...(at ? { scheduled_at: at } : {}), ...(l.unsubscribe ? { headers: { 'List-Unsubscribe': `<${l.unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) }, idem);
+const send = (to, l, idem, at) => resend('/emails', { from: env('MAIL_FROM'), to: [to], ...(env('VARAD_EMAIL') ? { reply_to: 'hello@varadbidwai.com' } : {}), subject: l.subject, html: l.html, text: plain(l.html), ...(at ? { scheduled_at: at } : {}), ...(l.unsubscribe ? { headers: { 'List-Unsubscribe': `<${l.unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) }, idem);
 
 // sends whatever is waiting for one booking (or for everyone); reminders are handed over now and held by Resend until their hour
 async function post(bookingId, moved) {
