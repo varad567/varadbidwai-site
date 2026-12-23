@@ -8,7 +8,7 @@ module.exports = route(['POST'], async (req, res, b) => {
   if (b.do === 'check') { // they've come back from paying, or are asking again
     const y = token(b.id) && await rpc('pay_of', { p_token: t, p_id: token(b.id) }); if (!y || !y.order) return res.status(404).json({ error: 'unknown' });
     if (!(await rpc('allow_try', { p_who: 'p:' + token(b.id), p_what: 'check', p_max: 40, p_hours: 1 }))) return res.status(429).json({ error: 'slow' });
-    const r = y.status === 'created' ? await pay.settle(y.order) : { outcome: y.outcome };
+    const r = y.status === 'created' ? await pay.settle(y.order) : { outcome: y.outcome, token: y.token };
     if (r.waiting) return res.status(200).json({ waiting: true });
     return res.status(200).json({ ok: true, outcome: r.outcome, ...(r.outcome === 'call' && r.token ? { token: r.token } : {}), mailed: r.mailed !== false });
   }

@@ -11,9 +11,9 @@ async function home(note){
   v=await api({do:'view'});if(v.error==='unknown')return say('We can’t find that call.','Open this page from the link in your email.');if(v.error)return say('This page isn’t opening.','It’s a problem on our side. Try again in a few minutes.');
   if(!v.over)return say('This opens after your call.','First we talk, free. Then you decide if you want more.');
   if(!v.open)return say('This opens soon.','If you’d like to talk for longer before then, write to hello@varadbidwai.com.');
-  say('Still thinking about it?',v.test?'Test mode. Only you can see this, and no real money moves.':'');$('choose').hidden=false;$('fine').hidden=false;
+  say('Still thinking about it?',v.test?'Test mode. Only you can see this, and no real money moves.':'');$('choose').hidden=false;$('pdf').hidden=!v.pdf_ok;$('fine').hidden=false;
   $('cp').textContent=`Enough time for more than one question. ${early(v.call,v.call_later,v.call_until)}`;
-  $('rp').textContent=v.has_pdf?'You’ve bought this one. It reaches your email within seven days of paying.':`Varad writes it himself, month by month, from your chart. It comes to your email as a PDF within seven days. ${early(v.pdf,v.pdf_later,v.pdf_until)}`;
+  $('rp').textContent=v.has_pdf?'You’ve bought this one. It reaches your email within seven days of paying.':`Varad writes it himself from your chart: a letter to you, then a page for each of the next three months. It’s his interpretation, not a promise about what will happen. It comes to your email as a PDF within seven days. ${early(v.pdf,v.pdf_later,v.pdf_until)}`;
   $('rb').textContent=`Pay ₹${v.pdf}`;$('rb').hidden=v.has_pdf;if(note)$('e').textContent=note;
 }
 $('rb').onclick=async()=>{const b=$('rb');b.disabled=true;$('e').textContent='';try{await buy({what:'reading',rupees:v.pdf})}finally{b.disabled=false}};

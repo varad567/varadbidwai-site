@@ -44,8 +44,8 @@ const act = {
   forget: async b => {
     const p = token(b.id) && await rpc('admin_person', { p_id: b.id }); if (!p) return null;
     if (text(b.name).toLowerCase() !== p.name.toLowerCase()) return false;
-    const back = await pay.owed(b.id, null, 'deleted'); if (back && !back.ok) return false; // money goes back before the record of who they are does
     for (const c of p.calls) if (c.status === 'confirmed' && Date.parse(c.starts_at) > Date.now() && await rpc('cancel_booking', { p_token: c.token })) await recall(await rpc('reset_emails', { p_booking: c.id }));
+    const back = await pay.owed(b.id, null, 'deleted'); if (back && !back.ok) return false; // money goes back before the record of who they are does
     return rpc('admin_forget', { p_id: b.id });
   },
 };
