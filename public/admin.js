@@ -71,6 +71,7 @@ async function calls() {
     const now = Date.now(), late = h.calls.filter(c => Date.parse(c.ends_at) < now), next = h.calls.filter(c => Date.parse(c.ends_at) >= now), by = {}; next.forEach(c => (by[key(c.starts_at)] ??= []).push(c)); const today = key(now); by[today] ??= [];
     const t = h.totals;
     show(el('div', { class: 'head' }, el('div', {}, el('h1', {}, next.length ? `${plural(next.length, 'call', 'calls')} coming up` : 'No calls yet'), el('p', { class: 'lead' }, `${plural(t.people, 'person has', 'people have')} booked so far. You’ve finished ${plural(t.done, 'call', 'calls')}, ${plural(t.no_show, 'person', 'people')} didn’t come, and ${t.letters} said yes to letters.`))),
+      h.stuck.length > 0 && el('section', {}, el('h2', {}, 'These emails didn’t go'), el('p', { class: 'lead' }, 'We try again three times each morning. If it can’t wait, write to them yourself.'), h.stuck.map(s => el('p', {}, `${nice(s.name)}: `, el('a', { href: 'mailto:' + s.email }, s.email)))),
       late.length > 0 && el('section', {}, el('h2', {}, 'Did these happen?'), late.map(c => call(c, true))),
       Object.keys(by).sort().map(k => el('section', {}, el('h2', {}, near(k)), by[k].length ? by[k].map(c => call(c)) : el('p', { class: 'none lead' }, h.days_off.some(d => d.day === k) ? 'You’re closed today.' : 'Nobody has booked today.'))));
   }
@@ -136,7 +137,11 @@ async function times() {
   show(el('div', { class: 'head' }, el('div', {}, el('h1', {}, 'Times'), el('p', { class: 'lead' }, `People can book up to ${h.days_ahead} days ahead. All times are India time.`))),
     el('section', {}, el('h2', {}, 'Every open day'), el('div', { class: 'chips' }, T.map(t => el('span', { class: 'chip' }, say(t), el('button', { 'aria-label': `Remove ${say(t)}`, onclick: () => (T.length === 1 ? toast('Keep at least one time. To stop bookings, close the days instead.') : put(T.filter(x => x !== t))) }, 'Remove')))),
       el('form', { class: 'add', onsubmit: e => { e.preventDefault(); put([...T, box.value]); } }, el('label', {}, 'Add a time', box), el('button', { class: 'line' }, 'Add'))),
-    el('section', {}, el('h2', {}, 'Days'), days.map(row), later.map(row), el('form', { class: 'add', onsubmit: async e => { e.preventDefault(); const j = await api('day', { day: date.value, off: true }); if (bad(j)) return; toast('Closed.'); times(); } }, el('label', { class: 'later' }, 'Close a later day', date), el('button', { class: 'line' }, 'Close it'))));
+    el('section', {}, el('h2', {}, 'Days'), days.map(row), later.map(row), el('form', { class: 'add', onsubmit: async e => { e.preventDefault(); const j = await api('day', { day: date.value, off: true }); if (bad(j)) return; toast('Closed.'); times(); } }, el('label', { class: 'later' }, 'Close a later day', date), el('button', { class: 'line' }, 'Close it'))),
+    el('section', {}, el('h2', {}, 'Keep a copy'), el('p', { class: 'lead' }, 'Once a week, download everything in case the site ever loses it. The file holds people’s private details, so keep only the newest one, somewhere locked, and never email it.'), el('button', { class: 'line', onclick: async e => {
+      const b = e.target; b.disabled = true; const j = await api('copy'); b.disabled = false; if (bad(j)) return;
+      const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(j.copy, null, 1)], { type: 'application/json' })), download: `varadbidwai-copy-${key(Date.now())}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Saved. Delete the older copy.');
+    } }, 'Download a copy')));
 }
 
 /* ---- getting in, getting around ---- */

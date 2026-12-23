@@ -10,7 +10,8 @@ const withLink = c => ({ ...c, host: sign('host', c.id) });
 const KIN = ['', 'single', 'in a relationship', 'engaged', 'married', 'separated', 'divorced', 'widowed'];
 
 const act = {
-  home: async () => { const h = await rpc('admin_home'); return { ...h, calls: h.calls.map(withLink) }; },
+  home: async () => { const h = await rpc('admin_home'); return { ...h, calls: h.calls.map(withLink), stuck: await rpc('admin_stuck') }; },
+  copy: async () => ({ copy: await rpc('admin_copy') }),
   feedback: async () => ({ feedback: await rpc('admin_feedback') }),
   show: async b => { const t = token(b.id); return t ? rpc('admin_show', { p_booking: t, p_show: b.show === true }) : false; },
   readings: async () => ({ readings: await rpc('admin_readings') }),

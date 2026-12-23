@@ -14,6 +14,7 @@ async function morning() {
     try { const r = await send(m.booking.email, letters.after(m.booking), m.id); await rpc('email_done', { p_id: m.id, p_provider: r.id || null }); asked++; }
     catch (e) { failed++; console.error('after', e.message); await rpc('email_done', { p_id: m.id, p_provider: null, p_error: e.message.slice(0, 200) }).catch(() => {}); }
   }
+  if ((failed || !mailed) && env('VARAD_EMAIL')) await send(env('VARAD_EMAIL'), letters.trouble(), 'trouble-' + new Date().toISOString().slice(0, 10)).catch(e => console.error('trouble', e.message));
   return { mailed, gifts, asked, failed, forgotten: await rpc('forget_old'), tidied: (await rpc('tidy_privacy'), true) };
 }
 module.exports = route(['GET'], async (req, res) => {
