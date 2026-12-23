@@ -7,9 +7,12 @@ module.exports = route(['POST'], async (req, res, b) => {
   if (b.do === 'link') {
     const email = text(b.email).toLowerCase(); if (email.length > 200 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) return res.status(400).json({ error: 'check' });
     if (!(await rpc('allow_try', { p_who: visitor(req), p_what: 'details', p_max: 5, p_hours: 24 })) || !(await rpc('allow_try', { p_who: hash(email).slice(0, 32), p_what: 'details', p_max: 3, p_hours: 24 }))) return res.status(429).json({ error: 'slow' });
-    const key = crypto.randomBytes(32).toString('hex'), p = await rpc('person_link_new', { p_email: email, p_hash: hash(key) });
-    if (p) await send(p.email, letters.details(p, `${SITE()}/details#${key}`), hash(key).slice(0, 40));
-    return res.status(200).json({ ok: true }); // the same answer either way, so nobody can test who is a client
+    // answer first, look them up after: the same words at the same speed, so nobody can test who is a client
+    req.later((async () => {
+      const key = crypto.randomBytes(32).toString('hex'), p = await rpc('person_link_new', { p_email: email, p_hash: hash(key) });
+      if (p) await send(p.email, letters.details(p, `${SITE()}/details#${key}`), hash(key).slice(0, 40));
+    })().catch(e => console.error('details link', e.message)));
+    return res.status(200).json({ ok: true });
   }
   const p = typeof b.key === 'string' && /^[0-9a-f]{64}$/.test(b.key) ? await rpc('person_by_link', { p_hash: hash(b.key) }) : null;
   if (!p) return res.status(401).json({ error: 'link' });

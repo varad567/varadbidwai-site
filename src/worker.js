@@ -19,7 +19,7 @@ const API = { slots, book, manage, room, unsubscribe, cron, admin, details, feed
 const no = (status, error) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url), name = url.pathname.replace(/^\/api\//, '');
     if (url.pathname === '/said' && (request.method === 'GET' || request.method === 'HEAD')) return said();
     if (!url.pathname.startsWith('/api/') || !Object.hasOwn(API, name)) return no(404, 'unknown');
@@ -32,7 +32,7 @@ export default {
     headers.host = url.host;
     // only Cloudflare's own word for who is calling; visitors can type the other headers themselves
     headers['x-real-ip'] = request.headers.get('cf-connecting-ip') || ''; delete headers['x-forwarded-for'];
-    const req = { method: request.method, url: url.pathname, headers, query: Object.fromEntries(url.searchParams), body };
+    const req = { method: request.method, url: url.pathname, headers, query: Object.fromEntries(url.searchParams), body, later: p => ctx.waitUntil(p) };
 
     const out = new Headers({ 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }); let status = 200, answer = null;
     const res = { setHeader(k, v) { out.set(k, v); }, status(s) { status = s; return res; }, json(j) { out.set('content-type', 'application/json; charset=utf-8'); answer = JSON.stringify(j); return res; } };

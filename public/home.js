@@ -28,7 +28,7 @@ let mine='',asked=false,turn=0,lift=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const run=(ms,f,id)=>new Promise(r=>{const s=performance.now(),k=n=>{if(id!==turn)return r();const t=cl((n-s)/ms);f(t);t<1?requestAnimationFrame(k):r()};requestAnimationFrame(k)});
 const ink=p=>th.style.setProperty('--p',p);
-function say(t){th.textContent=t||'\u00a0';th.style.fontSize='';const max=Math.min(W-28,640);tw=th.offsetWidth;if(tw>max){th.style.fontSize=parseFloat(getComputedStyle(th).fontSize)*max/tw+'px';tw=th.offsetWidth}thh=th.offsetHeight}
+function say(t){th.textContent=t||'\u00a0';th.style.fontSize='';const max=Math.min(W-28,640);tw=th.offsetWidth;if(tw>max){th.style.fontSize=parseFloat(getComputedStyle(th).fontSize)*max/tw+'px';tw=th.offsetWidth}thh=th.offsetHeight;place()}
 // it sits on her roof; when the view crosses town it is carried along, to hang under the words
 let carry=0,wb=0;
 function spot(){const x=(1772-view.x)/view.w*W,y=(912-view.y)/view.h*H,low=W/H>1.25?Math.max(y,thh+12):wb+thh+(W<700?16:30);
@@ -192,7 +192,7 @@ gl_FragColor=vec4(o,1.);}`));
 let resized=()=>{frame();view=wide;place()},w0=innerWidth;
 // a phone keyboard opening must not reframe the picture
 addEventListener('resize',()=>{if(innerWidth===w0&&document.activeElement===q)return;w0=innerWidth;resized()});
-const start=()=>{frame();view=still?wide:near;draw().catch(e=>{scene.classList.add('plain');view=wide;console.info('Showing the still drawing.',e&&e.message||'')});think(true)};
+const start=()=>{frame();view=still?wide:near;draw().catch(e=>{scene.classList.add('plain');view=wide;kick=place;place();console.info('Showing the still drawing.',e&&e.message||'')});think(true)};
 Promise.race([document.fonts?Promise.all([document.fonts.load("30px 'Nothing You Could Do'"),document.fonts.load("60px 'IM Fell Double Pica'")]):0,wait(1500)]).catch(()=>{}).then(start);
 const hot=window.claude?.hot;if(hot){hot.snapshot(()=>({v:q.value,desk:DeskState.save()}));const back=d=>{DeskState.load(d?.desk);if(d?.v){q.value=d.v;setTimeout(()=>q.dispatchEvent(new Event('input')),400)}};hot.ready?hot.ready(back):back(hot.data)}
 }
