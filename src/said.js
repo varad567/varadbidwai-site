@@ -12,7 +12,7 @@ export default async () => {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${list && list.length ? '' : '<meta name="robots" content="noindex">'}
 <title>What people said | Varad Bidwai</title><meta name="description" content="What people wrote after a call with Varad Bidwai, in their own words.">
-<link rel="canonical" href="https://varadbidwai.com/said"><link rel="stylesheet" href="/pages.css">
+<link rel="canonical" href="https://varadbidwai.com/said"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/pages.css">
 </head>
 <body>
 <header><a href="/">Varad Bidwai</a></header>
@@ -23,5 +23,5 @@ ${body}
 <p class="foot"><a href="/about">About</a><a href="/pricing">Prices</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></p>
 </main>
 </body>
-</html>`, { status: list === null ? 503 : 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': list === null ? 'no-store' : 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin', 'x-frame-options': 'DENY' } });
+</html>`, { status: list === null ? 503 : 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': list === null ? 'no-store' : 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
 };
