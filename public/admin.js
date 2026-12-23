@@ -51,19 +51,19 @@ function ask({ title, text, field, value, yes, go, needs }) {
     el('div', { class: 'acts' }, el('button', { onclick: async e => { if (needs && box.value.trim().toLowerCase() !== needs.toLowerCase()) { err.textContent = 'That doesn’t match the name.'; return; } e.target.disabled = true; const done = await go(box ? box.value : ''); if (done) d.close(); else e.target.disabled = false; } }, yes), el('button', { class: 'plain', onclick: () => d.close() }, 'Go back')));
   if (box && value) box.value = value; d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal();
 }
-const cancel = (c, after) => ask({ title: `Cancel ${nice(c.name)}’s call?`, text: `${day(c.starts_at)}, ${clock(c.starts_at)}. They’ll get an email saying you’re sorry, with a link to pick another time.`, field: 'Add a line from you, if you like', yes: 'Cancel the call', go: async m => { const j = await api('cancel', { token: c.token, message: m }); if (bad(j)) return false; toast(j.mailed ? 'Cancelled. They’ve been told.' : `Cancelled, but the email failed. Write to ${c.email} yourself.`); after(); return true; } });
+const cancel = (c, after) => ask({ title: `Cancel ${nice(c.name)}’s call?`, text: `${day(c.starts_at)}, ${clock(c.starts_at)}. They’ll get an email saying you’re sorry, with a link to pick another time.${c.kind === 'paid' ? ' Everything they paid goes back to them.' : ''}`, field: 'Add a line from you, if you like', yes: 'Cancel the call', go: async m => { const j = await api('cancel', { token: c.token, message: m }); if (bad(j)) return false; toast(j.refunded === false ? 'Cancelled, but the refund hasn’t gone yet. We’ll keep trying. Check Payments in half an hour.' : j.mailed ? (j.refunded ? 'Cancelled and refunded. They’ve been told.' : 'Cancelled. They’ve been told.') : `Cancelled, but the email failed. Write to ${c.email} yourself.`); after(); return true; } });
 
 /* ---- calls ---- */
 function call(c, late) {
   const start = Date.parse(c.starts_at), soon = start - Date.now() < 30 * 6e4, link = `/call?t=${c.token}&h=${c.host}`;
   const mark = s => async e => { e.target.disabled = true; const j = await api('status', { id: c.id, status: s }); if (bad(j)) { e.target.disabled = false; return; } toast(s === 'done' ? 'Marked as done.' : 'Marked. They can book again.'); calls(); };
   return el('details', { class: 'call', open: !late && soon },
-    el('summary', {}, el('span', { class: 'hour' }, clock(c.starts_at)), el('span', { class: 'who' }, nice(c.name)), c.question ? el('span', { class: 'ask' }, c.question) : el('span', { class: 'none' }, 'No question written'), el('span', { class: 'tag' }, late ? day(c.starts_at) : c.kind === 'birthday' ? 'Birthday gift' : '')),
+    el('summary', {}, el('span', { class: 'hour' }, clock(c.starts_at)), el('span', { class: 'who' }, nice(c.name)), c.question ? el('span', { class: 'ask' }, c.question) : el('span', { class: 'none' }, 'No question written'), el('span', { class: 'tag' }, late ? day(c.starts_at) : c.kind === 'birthday' ? 'Birthday gift' : c.kind === 'paid' ? 'Paid, 30 minutes' : '')),
     el('div', { class: 'open' }, el('div', { class: 'chart' }, kundli(c.chart)), el('div', {},
       c.mail_error && el('p', { class: 'warn' }, 'An email to this person failed. It’s tried again each morning, or write to them yourself.'),
       el('dl', { class: 'facts' }, el('dt', {}, 'Born'), el('dd', {}, born(c)), el('dt', {}, 'In'), el('dd', {}, c.birth_place), el('dt', {}, 'Chart'), el('dd', {}, rising(c.chart)), el('dt', {}, 'Email'), el('dd', {}, el('a', { href: 'mailto:' + c.email }, c.email))),
       note(c, 'Your notes'),
-      late ? el('div', { class: 'acts' }, el('button', { onclick: mark('done') }, 'We talked'), el('button', { class: 'line', onclick: mark('no_show') }, 'They didn’t come'))
+      late ? el('div', { class: 'acts' }, el('button', { onclick: mark('done') }, 'We talked'), el('button', { class: 'line', onclick: mark('no_show') }, 'They didn’t come'), c.kind === 'paid' && el('button', { class: 'line', onclick: async e => { e.target.disabled = true; const j = await api('again', { id: c.id }); if (bad(j)) { e.target.disabled = false; return; } toast(j.mailed ? 'They’ve been sent a link to pick another time.' : `The email failed. Write to ${c.email} yourself.`); calls(); } }, 'Give them another time'))
         : el('div', { class: 'acts' }, soon ? el('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener' }, 'Start this call') : el('span', { class: 'tag' }, `You can start it from ${clock(start - 18e5)}`), el('a', { class: 'btn line', href: '#person/' + c.person_id }, 'Everything about them'), start > Date.now() && el('button', { class: 'plain', onclick: () => cancel(c, calls) }, 'Cancel it')))));
 }
 async function calls() {
@@ -81,7 +81,17 @@ async function calls() {
 async function readings() {
   const j = await api('readings'); if (j.error) return failed(readings);
   show(el('div', { class: 'head' }, el('div', {}, el('h1', {}, 'Written readings'), el('p', { class: 'lead' }, j.readings.length ? 'Pick a call. You write on the left, the pages fill on the right, then save it as a PDF.' : 'Once a call has begun it appears here, ready for a written reading.'))),
-    el('ul', { class: 'people' }, j.readings.map(r => el('li', {}, el('a', { href: '/reading#' + r.id }, el('span', {}, el('span', { class: 'who' }, nice(r.name)), el('br'), el('span', { class: 'tag' }, r.question || 'No question written')), el('span', {}, `${day(r.starts_at)}`), el('span', { class: 'tag' }, r.status === 'sent' ? 'Sent' : r.status ? `Draft, ${day(r.updated_at)}` : 'Not started'))))));
+    el('ul', { class: 'people' }, j.readings.map(r => el('li', {}, el('a', { href: '/reading#' + r.id }, el('span', {}, el('span', { class: 'who' }, nice(r.name)), el('br'), el('span', { class: 'tag' }, r.question || 'No question written')), el('span', {}, `${day(r.starts_at)}`), el('span', { class: 'tag' }, r.status === 'sent' ? 'Sent' : r.paid_at ? `Paid. Send by ${day(Date.parse(r.paid_at) + 7 * 864e5)}` : r.status ? `Draft, ${day(r.updated_at)}` : 'Not started'))))));
+}
+
+/* ---- payments ---- */
+async function payments() {
+  const j = await api('payments'); if (j.error) return failed(payments); const L = j.payments, sum = L.filter(p => p.status === 'paid').reduce((n, p) => n + p.paise, 0) / 100;
+  const WHY = { gone: 'the time had gone', double: 'they paid twice', cancelled: 'the call was cancelled', deleted: 'they deleted their details', asked: 'you sent it back' };
+  const back = p => ask({ title: `Refund ${nice(p.name)}?`, text: `₹${p.paise / 100} goes back the way they paid, and they get an email. This can’t be undone.${p.what === 'call' && Date.parse(p.starts_at) > Date.now() ? ' Their call stays booked. To cancel it as well, use Calls.' : ''}`, yes: 'Refund all of it', go: async () => { const r = await api('refund', { id: p.id }); if (bad(r)) return false; toast(r.sent ? 'Refunded. They’ve been told.' : 'Razorpay didn’t take it just now. We’ll keep trying.'); payments(); return true; } });
+  show(el('div', { class: 'head' }, el('div', {}, el('h1', {}, 'Payments'), el('p', { class: 'lead' }, L.length ? `₹${sum.toLocaleString('en-IN')} received and kept, before Razorpay’s fee.` : 'Nothing yet. Payments appear here as soon as Razorpay confirms them.'))),
+    L.map(p => el('section', {}, el('h2', {}, `₹${p.paise / 100}, ${nice(p.name)}`), el('p', { class: 'lead' }, `${p.what === 'call' ? '30-minute call' : 'Written reading'}. Paid ${day(p.paid_at)}. ` + (p.status === 'refunded' ? `Refunded ${day(p.refunded_at)}, because ${WHY[p.why] || 'it was cancelled'}.` : p.status === 'refunding' ? `Refund not through yet${p.error ? `: ${p.error}` : ''}. We try again every half hour.` : p.what === 'reading' ? (p.sent ? 'Sent.' : `Send it by ${day(Date.parse(p.paid_at) + 7 * 864e5)}.`) : p.starts_at ? `Call: ${day(p.starts_at)}, ${clock(p.starts_at)}.` : '')), el('p', { class: 'tag' }, `Payment number ${p.ref}`),
+      el('div', { class: 'acts' }, p.what === 'reading' && p.status === 'paid' && p.booking && !p.sent && el('a', { class: 'btn', href: '/reading#' + p.booking }, 'Write it'), p.status === 'paid' && el('button', { class: 'line', onclick: () => back(p) }, 'Refund it')))));
 }
 
 /* ---- feedback ---- */
@@ -155,7 +165,7 @@ function door(msg) {
 async function go() {
   const [page, id] = (location.hash.slice(1) || 'calls').split('/'); $('top').hidden = false;
   document.querySelectorAll('nav a').forEach(a => (a.hash === '#' + (page === 'person' ? 'people' : page) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  scrollTo(0, 0); try { await ({ people, times, feedback, readings, person: () => person(id) }[page] || calls)(); main.focus({ preventScroll: true }); } catch (e) { if (e.message !== 'signin') { console.error(e); failed(go); } }
+  scrollTo(0, 0); try { await ({ people, times, feedback, readings, payments, person: () => person(id) }[page] || calls)(); main.focus({ preventScroll: true }); } catch (e) { if (e.message !== 'signin') { console.error(e); failed(go); } }
 }
 $('out').onclick = async () => { await api('leave'); history.replaceState(null, '', '/admin'); door('You’re signed out.'); };
 addEventListener('hashchange', go);

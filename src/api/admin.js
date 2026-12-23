@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const { env, SITE, rpc, route, sign, same, token, text, visitor } = require('../lib/core');
 const { letters, send, recall } = require('../lib/mail');
+const pay = require('../lib/pay');
 const DAYS = 14, COOKIE = '__Host-desk', hash = v => crypto.createHash('sha256').update(v).digest('hex');
 const cookie = (v, age) => `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 const session = req => { const m = new RegExp(`(?:^|; )${COOKIE}=([0-9a-f]{64})(?:;|$)`).exec(req.headers.cookie || ''); return m && hash(m[1]); };
@@ -17,6 +18,9 @@ const act = {
   readings: async () => ({ readings: await rpc('admin_readings') }),
   reading: async b => { const t = token(b.id), r = t && await rpc('reading_get', { p_booking: t }); return r ? { reading: r } : null; },
   reading_save: async b => { const t = token(b.id), c = b.content; return t && c && typeof c === 'object' && !Array.isArray(c) ? rpc('reading_save', { p_booking: t, p_content: JSON.parse(JSON.stringify(c, (k, v) => (typeof v === 'string' ? text(v).slice(0, 3000) : v))), p_sent: b.sent === true }) : false; },
+  payments: async () => ({ payments: await rpc('admin_payments') }),
+  refund: async b => { const t = token(b.id), ok = t && await pay.refund(t, 'asked'); return t ? { sent: !!ok } : null; },
+  again: async b => { const t = token(b.id) && await rpc('admin_again', { p_booking: b.id }); if (!t) return false; const c = await rpc('booking_view', { p_token: t }); let mailed = true; try { await send(c.email, letters.again(c), `${c.id}-again-${c.starts_at}`); } catch (e) { mailed = false; console.error('again', e.message); } return { mailed }; },
   people: async () => ({ people: await rpc('admin_people') }),
   person: async b => { const p = token(b.id) && await rpc('admin_person', { p_id: b.id }); return p ? { person: { ...p, calls: p.calls.map(withLink) } } : null; },
   person_save: async b => {
@@ -34,11 +38,13 @@ const act = {
     if (!(await rpc('cancel_booking', { p_token: c.token }))) return false;
     let mailed = false;
     try { await recall(await rpc('reset_emails', { p_booking: c.id })); await send(c.email, letters.sorry(c, text(b.message).slice(0, 500)), `${c.id}-sorry`); mailed = true; } catch (e) { console.error('sorry mail', e.message); }
-    return { mailed };
+    const back = c.kind === 'paid' ? await pay.owed(null, c.id, 'cancelled').catch(() => ({ ok: false })) : null;
+    return { mailed, ...(back ? { refunded: back.ok } : {}) };
   },
   forget: async b => {
     const p = token(b.id) && await rpc('admin_person', { p_id: b.id }); if (!p) return null;
     if (text(b.name).toLowerCase() !== p.name.toLowerCase()) return false;
+    const back = await pay.owed(b.id, null, 'deleted'); if (back && !back.ok) return false; // money goes back before the record of who they are does
     for (const c of p.calls) if (c.status === 'confirmed' && Date.parse(c.starts_at) > Date.now() && await rpc('cancel_booking', { p_token: c.token })) await recall(await rpc('reset_emails', { p_booking: c.id }));
     return rpc('admin_forget', { p_id: b.id });
   },

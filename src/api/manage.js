@@ -1,6 +1,7 @@
 const { rpc, route, token, visitor, text } = require('../lib/core');
 const { post, recall, tellVarad } = require('../lib/mail');
-const show = b => ({ name: b.name, status: b.status, starts_at: b.starts_at, ends_at: b.ends_at, question: b.question, kind: b.kind });
+const pay = require('../lib/pay');
+const show = b => ({ name: b.name, status: b.status, starts_at: b.starts_at, ends_at: b.ends_at, question: b.question, kind: b.kind, again: b.again, refund: b.paid ? b.paid.status : null, buy: pay.openFor(b.email) });
 
 module.exports = route(['GET', 'POST'], async (req, res, body) => {
   const src = req.method === 'GET' ? req.query : body, gift = token(src.gift);
@@ -28,6 +29,7 @@ module.exports = route(['GET', 'POST'], async (req, res, body) => {
   if (body.do === 'cancel') {
     if (!(await rpc('cancel_booking', { p_token: t }))) return res.status(409).json({ error: 'closed' });
     try { await recall(await rpc('reset_emails', { p_booking: b.id })); await tellVarad(b, 'cancelled'); } catch (e) { console.error('cancel mail', e.message); }
+    if (b.kind === 'paid') await pay.owed(null, b.id, 'cancelled').catch(e => console.error('refund', e.message)); // the sweep keeps trying if this fails
     return res.status(200).json({ ok: true });
   }
   if (body.do === 'move') {

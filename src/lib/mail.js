@@ -23,6 +23,7 @@ function page({ title, art, peek, body, foot, signed = true }) {
 }
 const plain = html => html.replace(/<title>.*?<\/title>|<style>.*?<\/style>|<div style="display:none.*?<\/div>/gs, '').replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, '$1\n\n').replace(/<\/td>/g, '\n').replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs, '$2: $1').replace(/<br>/g, '\n').replace(/<\/(p|h1|h2)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/ *&nbsp; */g, '\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
 
+const rupees = p => '₹' + p / 100, LONG = b => b.kind === 'paid', LINE = b => (LONG(b) ? 'India time. Thirty minutes, by video.' : 'India time. Fifteen minutes, by video, free.');
 const letters = {
   // these two go to an address nobody has proved is theirs yet, so they repeat nothing that was typed
   confirm(b) {
@@ -37,12 +38,12 @@ const letters = {
   },
   confirmed(b, moved) {
     const w = when(b.starts_at), name = nice(b.name), art = moved ? { src: 'mail/moved.jpg', alt: 'Your new time.' } : { src: 'mail/booked.jpg', alt: 'You’re booked.' };
-    return { subject: `${moved ? 'Moved: we talk' : 'We talk'} on ${w.day}, ${w.time}`, html: page({ art, peek: 'Your private link is inside. Nothing to install, nothing to pay.', body:
+    return { subject: `${moved ? 'Moved: we talk' : 'We talk'} on ${w.day}, ${w.time}`, html: page({ art, peek: LONG(b) ? 'Your private link is inside. Nothing to install.' : 'Your private link is inside. Nothing to install, nothing to pay.', body:
       P(moved ? `${esc(name)}, that’s done. Your old link still works, and here it is again.` : `${esc(name)}, I’ve kept this time for you.`) +
-      T(w, 'India time. Fifteen minutes, by video, free.') + B('Open my call', `${SITE()}/call?t=${b.token}`) +
+      T(w, LINE(b)) + B('Open my call', `${SITE()}/call?t=${b.token}`) +
       P(`The room opens ten minutes early, on your phone or laptop. There’s nothing to install.<br>${A('Add to calendar', calendar(b))} &nbsp; ${A('Move or cancel', `${SITE()}/manage?t=${b.token}`)}`) +
       (b.question ? ASK(b.question) + P('I’ll have read this, and your chart, before you arrive. We’ll start here.') : P('Bring whatever is on your mind. I’ll have your chart open when you arrive.')) +
-      H('Before we talk') + P('Find a quiet corner and keep your camera on, mine will be too. Keep a second question ready, in case we finish the first one early.') }) };
+      H('Before we talk') + P('Find a quiet corner and keep your camera on, mine will be too. Keep a second question ready, in case we finish the first one early.') + (b.paid ? H('Your receipt') + P(`${rupees(b.paid.paise)} for a 30-minute call, paid on ${when(b.paid.at).day}.<br>Payment number: ${esc(b.paid.ref)}<br>Cancel before it starts and all of it comes back. ${A('How refunds work', `${SITE()}/refunds`)}`) : '') }) };
   },
   reminder(b) {
     const w = when(b.starts_at);
@@ -69,19 +70,27 @@ const letters = {
   // when Varad has to cancel
   sorry(b, message) {
     const w = when(b.starts_at);
-    return { subject: `I have to cancel our call on ${w.day}`, html: page({ title: 'I’m sorry, I have to cancel.', peek: 'You can pick another time, and it’s still free.', body:
+    return { subject: `I have to cancel our call on ${w.day}`, html: page({ title: 'I’m sorry, I have to cancel.', peek: LONG(b) ? 'Your money is on its way back.' : 'You can pick another time, and it’s still free.', body:
       P(`${esc(nice(b.name))}, I can’t make our call on <b>${w.day}, ${w.time}</b>.`) + (message ? P(esc(message).replace(/\n+/g, '<br>')) : '') +
-      P('Your free call is still yours. Choose any open time and I’ll be there.') + B('Choose another time', SITE())  }) };
+      (LONG(b) ? P('I’m returning everything you paid, the way you paid it. A second email will confirm it. If you’d still like to talk, pick a new time here.') + B('See open times', `${SITE()}/buy?t=${b.token}`) : P('Your free call is still yours. Choose any open time and I’ll be there.') + B('Choose another time', SITE()))  }) };
   },
+  // money: a reading bought, a refund sent, and a second chance at a missed call
+  bought(y) { return { subject: 'Your written reading is on its way', html: page({ title: `Thank you, ${nice(y.name)}.`, peek: 'It will reach you within seven days.', body:
+    P(`I’ll write your three months myself and send the PDF to this address by <b>${when(Date.parse(y.at) + 7 * 864e5).day}</b>. If it isn’t here by then, you get your money back.`) + P('Has anything about your birth details changed, or is there something you’d like me to look at? Reply to this email before I start.') +
+    H('Your receipt') + P(`${rupees(y.paise)} for a three-month written reading, paid on ${when(y.at).day}.<br>Payment number: ${esc(y.ref)}<br>Change your mind before I send it and all of it comes back. ${A('How refunds work', `${SITE()}/refunds`)}`) }) }; },
+  refunded(y) { const why = { gone: 'Your payment came through after that time had gone back on sale, and someone else has it now. I’m sorry about that.', double: 'You’d already paid for this reading, so the second payment is going back.' }[y.why] || '';
+    return { subject: `Your ${rupees(y.paise)} is on its way back`, html: page({ title: `${rupees(y.paise)} is on its way back.`, peek: 'Banks can take a few days to show it.', body: (why ? P(why) : '') + P(`I’ve returned the full ${rupees(y.paise)}, the way you paid. Your bank may take five to seven working days to show it.<br>Payment number: ${esc(y.ref)}`) + (y.why === 'gone' && y.token ? B('Pick another time', `${SITE()}/buy?t=${y.token}`) : '') }) }; },
+  again(b) { return { subject: 'Pick another time for our call', html: page({ title: 'Let’s find another time.', peek: 'There’s nothing more to pay.', body: P(`${esc(nice(b.name))}, we missed each other. Your thirty minutes are still paid for, so choose any open time.`) + B('Pick another time', `${SITE()}/manage?t=${b.token}`) }) }; },
+  money(y) { const what = y.what === 'call' ? '30-minute call' : 'written reading', back = y.say === 'refunded'; return { subject: `${back ? 'Refunded' : 'Paid'}: ${rupees(y.paise)}, ${nice(y.name)}`, html: page({ title: back ? `${rupees(y.paise)} went back.` : `${rupees(y.paise)} for a written reading.`, signed: false, peek: nice(y.name), body: P(`${esc(nice(y.name))} (${esc(y.email)}), ${what}.<br>Payment number: ${esc(y.ref)}`) + (back ? '' : P(`Send it by <b>${when(Date.parse(y.at) + 7 * 864e5).day}</b>.`) + B('Write it now', `${SITE()}/reading#${y.booking}`)), foot: 'All payments are on your desk, under Payments.' }) }; },
   details(p, link) { return { subject: 'Your details', html: page({ title: 'Here’s your private link.', signed: false, peek: 'It works for one hour.', body: P(`${esc(nice(p.name))}, this opens a page with everything I hold about you. You can correct it, stop my letters or delete it all. It works for one hour.`) + B('See my details', link), foot: 'Didn’t ask for this? Ignore it. Nobody can see your details without this email.' }) }; },
   signIn(link) { return { subject: 'Your link to the admin page', html: page({ title: 'Open your desk.', signed: false, peek: 'Works once, for 15 minutes.', body: P('This link works once, for the next 15 minutes.') + B('Sign me in', link), foot: 'Didn’t ask for this? Ignore it. Nobody can get in without this email.' }) }; },
   trouble() { return { subject: 'Some emails didn’t go today', html: page({ title: 'Some emails didn’t go.', signed: false, peek: 'Your desk shows who is waiting.', body: P('We’ll try again at the next morning run. Your desk shows whose booking email is still waiting, in case you’d like to write to them yourself.') + B('Open your desk', `${SITE()}/admin`), foot: 'You get this at most once a day.' }) }; },
   gone(p) { return { subject: 'Someone deleted their details', html: page({ title: 'Please clear your mailbox.', signed: false, peek: 'Within seven days.', body: P(`<b>${esc(p.name)}</b> (${esc(p.email)}) deleted their details from the site. Search Gmail for that address, delete the booking emails and empty the bin within seven days. Then delete this one.`), foot: 'The site has already removed everything it held.' }) }; },
   // for Varad's own inbox: plain and quick to read, no artwork
   forVarad(b, kind) {
-    const w = when(b.starts_at), title = { new: 'New call', moved: 'Call moved', cancelled: 'Call cancelled' }[kind], born = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b.birth_date)), row = (k, v) => `<tr><td valign="top" width="84" style="padding:7px 0;font:15px/1.45 ${SANS};color:#6b5a45">${k}</td><td style="padding:7px 0;font:16px/1.45 ${SANS};color:${INK}">${v}</td></tr>`;
+    const w = when(b.starts_at), title = { new: 'New call', paid: 'New paid call', moved: 'Call moved', cancelled: 'Call cancelled' }[kind], born = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b.birth_date)), row = (k, v) => `<tr><td valign="top" width="84" style="padding:7px 0;font:15px/1.45 ${SANS};color:#6b5a45">${k}</td><td style="padding:7px 0;font:16px/1.45 ${SANS};color:${INK}">${v}</td></tr>`;
     return { subject: `${title}: ${nice(b.name)}, ${w.day}, ${w.time}`, html: page({ title: `${title}: ${nice(b.name)}`, peek: `${w.day}, ${w.time}`, signed: false, body:
-      T(w, b.kind === 'birthday' ? 'Birthday gift call' : 'Free fifteen minutes') + (b.question ? ASK(b.question, 'they') : '') +
+      T(w, b.kind === 'birthday' ? 'Birthday gift call' : LONG(b) ? `Paid, thirty minutes${b.paid ? ', ' + rupees(b.paid.paise) : ''}` : 'Free fifteen minutes') + (b.question ? ASK(b.question, 'they') : '') +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 22px">${row('Born', `${born}, ${esc(String(b.birth_time).slice(0, 5))}<br>${esc(b.birth_place)}`)}${row('Email', A(esc(b.email), 'mailto:' + esc(b.email)))}</table>` +
       (kind === 'cancelled' ? '' : B('Start this call', `${SITE()}/call?t=${b.token}&amp;h=${sign('host', b.id)}`)), foot: kind === 'cancelled' ? 'The time is open again on your site.' : 'Only you should use that button. Please don’t forward this email.' }) };
   },

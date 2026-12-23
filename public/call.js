@@ -15,7 +15,7 @@ function after(host){
 $('fb').onsubmit=async e=>{e.preventDefault();const a=document.querySelector('[name=a]:checked'),b=$('fb').querySelector('button');if(!a){$('fe').textContent='Choose yes, partly or no first.';return document.querySelector('[name=a]').focus()}
   if($('fq').checked&&!$('fw').value.trim()){$('fe').textContent='Write a line for Varad to show, or untick the box.';return $('fw').focus()}
   b.disabled=true;$('fe').textContent='';let j;try{j=await(await fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:Q.get('t'),answered:a.value,words:$('fw').value,quote:$('fq').checked})})).json()}catch{j={}}b.disabled=false;
-  if(!j.ok){$('fe').textContent='That didn’t go through. Try again in a minute.';return}$('fb').hidden=true;say('Got it. Thank you.',$('fq').checked?'If Varad shows it and you change your mind, you can take it down from your details.':'Only Varad will see it.');link('My details','/details')};
+  if(!j.ok){$('fe').textContent='That didn’t go through. Try again in a minute.';return}$('fb').hidden=true;say('Got it. Thank you.',$('fq').checked?'If Varad shows it and you change your mind, you can take it down from your details.':'Only Varad will see it.');if(j.more)link('Talk for longer, or get it in writing','/buy?t='+encodeURIComponent(Q.get('t')));link('My details','/details')};
 async function go(){
   clearTimeout(timer);const t=Q.get('t');if(!t)return say('Open this page from your email.','The link in your email knows which call is yours.');
   let j;try{const r=await fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,h:Q.get('h')||undefined})});j=await r.json()}catch{j={error:'down'}}

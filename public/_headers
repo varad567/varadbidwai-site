@@ -18,6 +18,14 @@
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex
 
+/buy
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://checkout.razorpay.com https://cdn.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.razorpay.com; connect-src 'self' https://*.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; base-uri 'none'; form-action https://api.razorpay.com; frame-ancestors 'none'
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+
 /details
   ! Referrer-Policy
   Referrer-Policy: no-referrer

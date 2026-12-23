@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const { SITE, rpc, route, text, visitor, EMAIL } = require('../lib/core');
 const { letters, send, recall } = require('../lib/mail');
+const pay = require('../lib/pay');
 const hash = v => crypto.createHash('sha256').update(v).digest('hex');
 module.exports = route(['POST'], async (req, res, b) => {
   if (b.do === 'link' || b.do === 'review') {
@@ -26,6 +27,7 @@ module.exports = route(['POST'], async (req, res, b) => {
   if (b.do === 'unquote') { await rpc('feedback_hide', { p_person: p.id }); await log('took back their words'); return res.status(200).json({ ok: true }); }
   if (b.do === 'name') { const n = text(b.name); if (!n || n.length > 80 || /https?:|www\./i.test(n)) return res.status(400).json({ error: 'check' }); await rpc('person_fix', { p_id: p.id, p_name: n }); await log('corrected name'); return res.status(200).json({ ok: true }); }
   if (b.do === 'delete') {
+    const back = await pay.owed(p.id, null, 'deleted'); if (back && !back.ok) return res.status(503).json({ error: 'refund' }); // money first: once they're gone there is nobody to tell
     for (const c of p.calls) if (c.status === 'confirmed' && Date.parse(c.when) > Date.now() && await rpc('cancel_booking', { p_token: c.token })) await recall(await rpc('reset_emails', { p_booking: c.id }));
     await rpc('admin_forget', { p_id: p.id }); await log('deleted own details');
     await send(process.env.VARAD_EMAIL, letters.gone(p), 'gone-' + p.id).catch(e => console.error('varad', e.message)); return res.status(200).json({ ok: true });

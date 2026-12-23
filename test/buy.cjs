@@ -1,0 +1,13 @@
+// the buying page in a real browser, with a pretend Razorpay window
+const {chromium}=require('playwright');(async()=>{const {db,log,book,stop}=await import('./server.mjs');const U='http://localhost:8130',P=require('../public/places.js').find(p=>p[0]==='Pune');
+const s=(await (await fetch(U+'/api/slots')).json()).slots,r=await book({name:'Asha',email:'a@x.in',question:'work?',starts_at:s.at(-1),birth_date:'1995-06-05',birth_time:'10:20',birth_place:P[0]+', '+P[1],terms:'2026-12-23',privacy:'2026-12-23'});
+await db.exec("reset role");await db.query("update bookings set starts_at=now()-interval '1 day',ends_at=now()-interval '1 day'+interval '15 minutes',status='done'");
+const b=await chromium.launch();let bad=0;const ok=(t,c)=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',t)};
+for(const [n,vp] of [['m',{width:375,height:740}],['d',{width:1280,height:800}]]){const p=await b.newPage({viewport:vp});p.on('console',m=>m.type()==='error'&&console.log('CONSOLE',m.text()));
+ await p.route('https://checkout.razorpay.com/**',q=>q.fulfill({contentType:'text/javascript',body:"window.Razorpay=function(o){this.open=()=>{window.__o=o;setTimeout(()=>window.__shut?o.modal.ondismiss():o.handler({}),200)}}"}));
+ await p.goto(U+'/buy?t='+r.token);await p.waitForSelector('#choose:not([hidden])');ok(n+' link leaves the address bar',!p.url().includes('t='));await p.screenshot({path:`/tmp/buy-${n}1.png`,fullPage:true});
+ await p.click('#cb');await p.waitForSelector('.days button');await p.click('#row button');ok(n+' asks for a time first',/Pick one/.test(await p.textContent('#e')));await p.click('.days button');await p.screenshot({path:`/tmp/buy-${n}2.png`,fullPage:true});
+ await p.evaluate(()=>{window.__shut=1});await p.click('#row button');await p.waitForFunction(()=>/haven’t paid/.test(document.getElementById('e').textContent));ok(n+' closing the window says so',true);
+ const at=await p.evaluate(()=>{window.__shut=0;return 1});await p.click('#row button');await p.waitForFunction(()=>window.__o&&/Checking/.test(document.getElementById('h').textContent));const o=await p.evaluate(()=>__o);ok(n+' right amount',o.amount===79900);const L=log.orders[o.order_id];L.payments.push({id:'pay_'+n,status:'captured',amount:L.amount,currency:'INR'});
+ await p.waitForFunction(()=>/booked/.test(document.getElementById('h').textContent),null,{timeout:20000});ok(n+' booked',true);ok(n+' fits',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:`/tmp/buy-${n}3.png`});await p.close()}
+await b.close();console.log(bad?'FAILED':'BUY PASS');await stop();process.exit(bad)})().catch(e=>{console.log('STOP',e.message);process.exit(1)});

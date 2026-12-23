@@ -7,6 +7,8 @@ import unsubscribe from './api/unsubscribe.js';
 import cron from './api/cron.js';
 import admin from './api/admin.js';
 import details from './api/details.js';
+import pay from './api/pay.js';
+import money from './lib/pay.js';
 import feedback from './api/feedback.js';
 import said from './said.js';
 import saidList from './api/said.js';
@@ -16,7 +18,7 @@ import mail from './lib/mail.js';
 // so do one of each while the worker is starting, before anyone is waiting.
 Kundli.cast(2000, 1, 1, 12, 0, 19, 76.75);
 { const b = { id: 'x', token: 'x', name: 'x', email: 'x', starts_at: '2026-12-24T12:30:00Z', birth_date: '2000-01-01', birth_time: '12:00', birth_place: 'x', question: 'x' }; mail.letters.confirmed(b); mail.letters.reminder(b); }
-const API = { slots, book, manage, room, unsubscribe, cron, admin, details, feedback, said: saidList };
+const API = { slots, book, manage, room, unsubscribe, cron, admin, details, feedback, pay, said: saidList };
 const no = (status, error) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 
 export default {
@@ -41,6 +43,6 @@ export default {
     await API[name](req, res);
     return new Response(answer, { status, headers: out });
   },
-  // the morning job, on the times set in wrangler.jsonc
-  async scheduled() { console.log(JSON.stringify(await cron.morning())); },
+  // the times are in wrangler.jsonc: every five minutes for payments, three times a morning for letters
+  async scheduled(event) { if (event.cron === '*/5 * * * *') { const r = await money.sweep(); if (r && (r.checked || r.refunds || r.letters)) console.log(JSON.stringify(r)); } else console.log(JSON.stringify(await cron.morning())); },
 };
